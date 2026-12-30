@@ -7,7 +7,7 @@
   "author": "cszo",
   "repository": {
     "type": "git",
-    "url": "https://github.com/cszo/mac-dev-cleaner.git"
+    "url": "git+https://github.com/cszo/mac-dev-cleaner.git"
   },
   "homepage": "https://github.com/cszo/mac-dev-cleaner#readme",
   "engines": {
@@ -17,7 +17,7 @@
     "darwin"
   ],
   "bin": {
-    "mac-dev-cleaner": "./bin/mac-dev-cleaner.mjs"
+    "mac-dev-cleaner": "bin/mac-dev-cleaner.mjs"
   },
   "files": [
     "bin/",

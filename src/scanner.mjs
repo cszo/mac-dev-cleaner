@@ -76,9 +76,11 @@ export function matchKnownRule(entryName, location) {
       if (norm === pNorm || lower.includes(pattern.toLowerCase())) {
         return {
           known: true,
-          what: rule.whatZh || rule.what,
+          what: rule.what || rule.whatZh,
+          whatZh: rule.whatZh || rule.what,
           verdict: rule.verdict || "caution",
-          reason: rule.reasonZh || "",
+          reason: rule.reason || rule.reasonZh || "",
+          reasonZh: rule.reasonZh || rule.reason || "",
         }
       }
     }
@@ -87,24 +89,30 @@ export function matchKnownRule(entryName, location) {
   if (lower.includes("updater") || location === "Caches") {
     return {
       known: false,
-      what: `${entryName} 缓存 / 更新残留`,
+      what: `${entryName} updater / app cache`,
+      whatZh: `${entryName} 缓存 / 更新残留`,
       verdict: "safe",
-      reason: "位于缓存或更新目录，删除不影响核心数据，需要时会自动重建。",
+      reason: "Located in Caches or updater folder; safe to clear and automatically recreated if needed.",
+      reasonZh: "位于缓存或更新目录，删除不影响核心数据，需要时会自动重建。",
     }
   }
   if (location === "Home Dotdir") {
     return {
       known: false,
-      what: `${entryName} 主目录隐藏配置 / 工具目录`,
+      what: `${entryName} hidden CLI / tool directory`,
+      whatZh: `${entryName} 主目录隐藏配置 / 工具目录`,
       verdict: "caution",
-      reason: "可能是 CLI 工具的配置、登录态或本地缓存，建议先 inspect 查看内部文件再决定。",
+      reason: "May hold CLI settings, tokens, or caches; click Inspect before trashing.",
+      reasonZh: "可能是 CLI 工具的配置、登录态或本地缓存，建议先 inspect 查看内部文件再决定。",
     }
   }
   return {
     known: false,
-    what: `${entryName} 疑似已卸载应用残留`,
+    what: `${entryName} suspected uninstalled app data`,
+    whatZh: `${entryName} 疑似已卸载应用残留`,
     verdict: "caution",
-    reason: "未在已安装应用或输入法中找到同名程序，建议先确认目录内容再清理。",
+    reason: "No matching installed app or input method found; inspect contents before trashing.",
+    reasonZh: "未在已安装应用或输入法中找到同名程序，建议先确认目录内容再清理。",
   }
 }
 

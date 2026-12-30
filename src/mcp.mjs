@@ -4,7 +4,7 @@ import { getMacMemory, listListeningPorts } from "./system.mjs"
 
 const SERVER_INFO = {
   name: "mac-dev-cleaner",
-  version: "0.2.0",
+  version: "0.2.1",
 }
 
 const TOOLS = [

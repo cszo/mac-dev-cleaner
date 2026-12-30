@@ -317,7 +317,7 @@
         if (orphanFilter !== "all" && item.verdict !== orphanFilter) return false;
         if (!orphanQuery) return true;
         const q = orphanQuery.toLowerCase();
-        return item.name.toLowerCase().includes(q) || item.displayPath.toLowerCase().includes(q) || (item.what || "").toLowerCase().includes(q);
+        return item.name.toLowerCase().includes(q) || item.displayPath.toLowerCase().includes(q) || (item.what || "").toLowerCase().includes(q) || (item.whatZh || "").toLowerCase().includes(q);
       });
 
       const totalVisibleMb = items.reduce((s, x) => s + x.sizeMb, 0);
@@ -342,6 +342,8 @@
               const insp = inspectedMap[item.path];
               const vClass = item.verdict === "safe" ? "pill-ok" : "pill-warn";
               const vLabel = item.verdict === "safe" ? t("safe") : t("caution");
+              const whatText = lang === "zh" ? (item.whatZh || item.what || "") : (item.what || item.whatZh || "");
+              const reasonText = lang === "zh" ? (item.reasonZh || item.reason || "") : (item.reason || item.reasonZh || "");
               return `
                 <div class="row">
                   <div class="row-main">
@@ -352,7 +354,7 @@
                         <span class="pill ${vClass}">${vLabel}</span>
                         <span class="mono" style="color:var(--warn)">${fmtMb(item.sizeMb)}</span>
                       </div>
-                      <div class="row-sub">${escapeHtml(item.what || "")}${item.reason ? " · " + escapeHtml(item.reason) : ""}</div>
+                      <div class="row-sub">${escapeHtml(whatText)}${reasonText ? " · " + escapeHtml(reasonText) : ""}</div>
                       <div class="path-text mono">${escapeHtml(item.displayPath)}</div>
                     </div>
                     <div class="actions">

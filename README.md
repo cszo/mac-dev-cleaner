@@ -22,7 +22,7 @@ npx mac-dev-cleaner ui
 > **Skip bloated cleaner apps.** No `.dmg` installers, no background daemons, no subscriptions, no clutter — run one line, see every gigabyte left behind by uninstalled apps & AI IDEs, clean safely to Trash, and close the tab with zero footprint left behind.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/cszo/mac-dev-cleaner/main/docs/screenshot-ui.jpg" alt="mac-dev-cleaner local Web UI dashboard" width="100%" />
+  <img src="https://raw.githubusercontent.com/cszo/mac-dev-cleaner/main/docs/screenshot-ui-en.jpg" alt="mac-dev-cleaner local Web UI dashboard" width="100%" />
 </p>
 
 ---

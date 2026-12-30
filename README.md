@@ -13,7 +13,17 @@
   <img src="https://img.shields.io/badge/Agent_Skill-ready-orange?style=flat-square" alt="Agent Skill Ready" />
 </p>
 
-**Zero-dependency macOS developer disk leftover scanner, port inspector & memory analyzer — built for the AI Coding era, with a built-in MCP Server and Agent Skill.**
+**One command. Zero installs. ~28 KB. Instant local visual dashboard for macOS leftovers, listening ports & unified memory — plus a built-in MCP Server and Agent Skill.**
+
+```bash
+npx mac-dev-cleaner ui
+```
+
+> **Skip bloated cleaner apps.** No `.dmg` installers, no background daemons, no subscriptions, no clutter — run one line, see every gigabyte left behind by uninstalled apps & AI IDEs, clean safely to Trash, and close the tab with zero footprint left behind.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cszo/mac-dev-cleaner/main/docs/screenshot-ui.jpg" alt="mac-dev-cleaner local Web UI dashboard" width="100%" />
+</p>
 
 ---
 

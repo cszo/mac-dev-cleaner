@@ -13,7 +13,17 @@
   <img src="https://img.shields.io/badge/Agent_Skill-内置支持-orange?style=flat-square" alt="Agent Skill Ready" />
 </p>
 
-**极简零依赖的 macOS 开发者残留扫描、端口透视与内存诊断工具 —— 专为 AI Coding 时代打造，原生内置 MCP Server 与 Agent Skill。**
+**一行命令，无需安装，整包仅 ~28 KB —— 极简零依赖的 macOS 残留清理、端口透视与内存诊断面板，原生内置 MCP Server 与 Agent Skill。**
+
+```bash
+npx mac-dev-cleaner ui
+```
+
+> **告别各种臃肿的清理软件。** 不用下载 `.dmg`、不用常驻后台、不用注册付费、不留任何垃圾——终端敲一行命令，秒开本地可视化界面，一键拆解 AI 工具和已卸载软件留下的十几个 GB 残留，安全移入废纸篓，用完关掉零痕迹。
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cszo/mac-dev-cleaner/main/docs/screenshot-ui.jpg" alt="mac-dev-cleaner 本地可视化面板截图" width="100%" />
+</p>
 
 ---
 

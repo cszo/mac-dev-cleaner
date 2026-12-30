@@ -1,50 +1,48 @@
 # mac-dev-cleaner
 
-**Zero-dependency macOS developer disk leftover scanner, port inspector & memory analyzer — built for the AI Coding era, with a built-in MCP Server & Agent Skill.**
+<p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
-Modern AI coding tools (Trae, Windsurf, CodeBuddy, ZCode, Cursor, etc.) ship small 100–200 MB installers, then silently download **1–3 GB** of bundled runtimes (Python, LibreOffice, Chromium, Pandoc, extensions) into `~/.<tool>` and `~/Library/Application Support/`. When you drag the `.app` to the Trash, those gigabytes stay behind forever.
+<p align="center">
+  <a href="https://www.npmjs.com/package/mac-dev-cleaner"><img src="https://img.shields.io/npm/v/mac-dev-cleaner?style=flat-square" alt="npm version" /></a>
+  <a href="https://github.com/cszo/mac-dev-cleaner/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/dependencies-0-brightgreen?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/platform-macOS-lightgrey?style=flat-square" alt="macOS" />
+  <img src="https://img.shields.io/badge/MCP-ready-purple?style=flat-square" alt="MCP Ready" />
+  <img src="https://img.shields.io/badge/Agent_Skill-ready-orange?style=flat-square" alt="Agent Skill Ready" />
+</p>
 
-`mac-dev-cleaner` finds them in seconds, lets **your existing AI coding agent** (Antigravity, Claude Code, Cursor, Codex) inspect and explain every folder **with zero extra API keys**, and only moves confirmed items to the macOS Trash.
-
----
-
-## Features
-
-- **Zero dependencies**: Pure Node.js (`>= 18`) built-ins only — instant startup, no `node_modules` bloat.
-- **Pearcleaner-style Orphaned App Scanner**: Compares `~/Library/Application Support`, `~/Library/Caches`, and `~/.*` dot-directories against installed apps, Input Methods, and PreferencePanes.
-- **Deep Directory Inspector (`inspect`)**: Peeks inside unfamiliar leftovers so you (or your AI agent) can see *why* `~/.zcode` is 1.7 GB (e.g. 844 MB LibreOffice + 567 MB Python).
-- **Safe by Design**: Built-in protection whitelist (Apple/system/dev runtimes) + **Trash-only deletion** via Finder (`osascript`) — never `rm -rf`.
-- **Port & Memory Diagnostics**: Lists listening TCP ports with resolved project/app owner, uptime & RSS, plus macOS unified memory breakdown (Active, Wired, Compressed, Cached Files, Swap).
-- **Built-in Stdio MCP Server + Agent Skill**: Plug directly into Antigravity, Claude Code, Cursor, or Codex — use the AI brain you already pay for, no extra API key required!
+**Zero-dependency macOS developer disk leftover scanner, port inspector & memory analyzer — built for the AI Coding era, with a built-in MCP Server and Agent Skill.**
 
 ---
 
-## Quick Start (CLI)
+## Why This Exists
 
-```bash
-# Scan uninstalled app & AI tool leftovers
-npx mac-dev-cleaner scan
+Modern AI coding tools (Trae, Windsurf, CodeBuddy, ZCode, Cursor, Qoder, etc.) ship small 100–200 MB installers, then silently download **1–3 GB** of bundled runtimes (Python, LibreOffice, Chromium, Pandoc, extensions) into `~/.<tool>` and `~/Library/Application Support/`. When you drag the `.app` to the Trash, macOS leaves those gigabytes behind forever.
 
-# Inspect what's inside a suspicious folder
-npx mac-dev-cleaner inspect ~/.zcode
-
-# Safely move a confirmed leftover to macOS Trash
-npx mac-dev-cleaner trash ~/.zcode
-
-# Inspect listening ports (with owner, uptime, RSS)
-npx mac-dev-cleaner ports
-
-# Check macOS unified memory, compressed RAM & Swap
-npx mac-dev-cleaner memory
-```
-
-Add `--json` to any command for structured output.
+`mac-dev-cleaner` solves this in the lightest possible way:
+- **0 external dependencies** (~14 KB package, pure Node.js `>= 18` built-ins, instant startup).
+- **Zero extra API keys required**: plug it into your existing AI coding agent (Antigravity, Claude Code, Cursor, Codex) via **MCP** or **Agent Skill** so your AI explains what every mysterious folder is before you delete anything.
+- **Trash-only safety**: NEVER runs `rm -rf`. Deletions go through Finder to the macOS Trash (`~/.Trash`) and can always be restored, backed by a strict system/dev-runtime whitelist.
 
 ---
 
-## Use as an MCP Server (Zero Extra API Key!)
+## 3 Ways to Use
 
-Add to your MCP config (Antigravity, Claude Desktop, Cursor, Claude Code, Codex):
+| Mode | Best For | Zero Extra API Key? |
+| --- | --- | --- |
+| **1. MCP Server** | Let Claude Code / Cursor / Antigravity / Codex scan, inspect & safely trash via natural language | Yes (uses your agent's own LLM) |
+| **2. Agent Skill** | Teach any Skills-compatible AI agent the full safe inspection & cleanup workflow | Yes (`npx skills add cszo/mac-dev-cleaner`) |
+| **3. CLI** | Quick terminal checks for leftovers, listening ports, and unified memory/Swap | Yes (built-in community rule base) |
+
+---
+
+## 1. Use as an MCP Server (Recommended)
+
+Connect `mac-dev-cleaner` as a stdio MCP server so your AI coding assistant can scan your Mac, inspect unfamiliar folders, explain what is safe to delete, and move approved items to Trash.
+
+### Cursor / Antigravity / Claude Desktop (`mcp.json`)
 
 ```json
 {
@@ -57,43 +55,103 @@ Add to your MCP config (Antigravity, Claude Desktop, Cursor, Claude Code, Codex)
 }
 ```
 
-Or run locally from a cloned repo:
+### Claude Code
 
-```json
-{
-  "mcpServers": {
-    "mac-dev-cleaner": {
-      "command": "node",
-      "args": ["/path/to/mac-dev-cleaner/bin/mac-dev-cleaner.mjs", "mcp"]
-    }
-  }
-}
+```bash
+claude mcp add mac-dev-cleaner -- npx -y mac-dev-cleaner mcp
+```
+
+### Codex CLI
+
+```bash
+codex mcp add mac-dev-cleaner -- npx -y mac-dev-cleaner mcp
 ```
 
 ### Exposed MCP Tools
-| Tool | Description |
-| --- | --- |
-| `scan_orphaned_apps` | Scan uninstalled app & AI tool leftovers with community rules |
-| `inspect_directory` | Show top subdirectories/files inside a candidate folder |
-| `trash_leftover` | Safely move an allowed leftover to macOS Trash via Finder |
-| `list_listening_ports` | List active TCP ports with project/app owner, uptime & RSS |
-| `get_mac_memory` | Unified memory breakdown (Active / Wired / Compressed / Cached / Swap) |
+
+| Tool | Description | Read-only? |
+| --- | --- | --- |
+| `scan_orphaned_apps` | Pearcleaner-style scan of `Application Support`, `Caches`, and `~/.*` dot-directories vs. installed apps & input methods | Yes |
+| `inspect_directory` | Show the largest subdirectories/files inside any leftover folder (e.g. find 844 MB LibreOffice inside `~/.zcode`) | Yes |
+| `list_listening_ports` | List active TCP listening ports with resolved project/app owner, uptime, RSS memory & shared-PID count | Yes |
+| `get_mac_memory` | Unified memory breakdown: Active, Wired, Compressed, Cached Files, Free, Swap & pressure | Yes |
+| `trash_leftover` | Safely move an allowed leftover directory to macOS Trash via Finder (never `rm -rf`) | Moves to Trash |
 
 ---
 
-## Use as an Agent Skill
+## 2. Use as an Agent Skill
 
-Copy `skills/mac-dev-cleaner/SKILL.md` into your agent's skills directory (e.g. `~/.agents/skills/mac-dev-cleaner/SKILL.md`), or install via `npx skills add cszo/mac-dev-cleaner`.
+This repository ships an official Agent Skill at [`skills/mac-dev-cleaner/SKILL.md`](./skills/mac-dev-cleaner/SKILL.md).
 
-Then simply ask your AI coding agent:
-> "Scan my Mac for leftover files from uninstalled AI tools, explain what each one is, and tell me what's safe to trash."
+### Install via `skills` CLI
+
+```bash
+npx skills add cszo/mac-dev-cleaner
+```
+
+### Or Manual Install
+
+Copy `skills/mac-dev-cleaner/SKILL.md` into your agent's global skills folder (e.g. `~/.agents/skills/mac-dev-cleaner/SKILL.md` or `~/.claude/skills/mac-dev-cleaner/SKILL.md`).
+
+### Example Prompts to Try
+
+- *"Scan my Mac for leftover files from uninstalled AI coding tools, inspect the unfamiliar ones, and tell me what's safe to trash."*
+- *"Why is `~/.zcode` taking 1.7 GB? Inspect what's inside."*
+- *"Check which local dev ports have been running for hours and how much memory/Swap my Mac is using."*
+
+---
+
+## 3. Use as a Standalone CLI
+
+```bash
+# Scan uninstalled app & AI tool leftovers
+npx mac-dev-cleaner scan
+
+# Custom minimum threshold (e.g. >= 50 MB) or JSON output
+npx mac-dev-cleaner scan --min-mb=50 --json
+
+# Peek inside a suspicious directory to see what's actually taking space
+npx mac-dev-cleaner inspect ~/.zcode
+
+# Safely move a confirmed leftover to macOS Trash
+npx mac-dev-cleaner trash ~/.zcode
+
+# Inspect listening TCP ports (project/app owner, uptime, RSS)
+npx mac-dev-cleaner ports
+
+# Check macOS Unified Memory, Compressed RAM, Cached Files & Swap
+npx mac-dev-cleaner memory
+```
+
+### Sample Output
+
+```text
+Found 5 leftover directories (8.06 GB total):
+
+  2.16 GB  [CHECK]  LarkShell (Application Support)
+           Feishu / Lark desktop local cache & data — ~/Library/Application Support/LarkShell
+  1.71 GB  [SAFE]   .zcode (Home Dotdir)
+           Zhipu ZCode preinstalled runtime bundle — ~/.zcode
+  1.09 GB  [SAFE]   .trae-cn (Home Dotdir)
+           ByteDance Trae AI IDE leftover data & extensions — ~/.trae-cn
+  1007 MB  [SAFE]   .codebuddycn (Home Dotdir)
+           Tencent CodeBuddy AI IDE leftover data — ~/.codebuddycn
+```
+
+---
+
+## Safety Guarantees
+
+1. **Whitelist Protection**: System directories (`com.apple.*`, `iCloud`, `CloudDocs`), installed Input Methods (`/Library/Input Methods`), PreferencePanes, and core developer runtimes (`.npm`, `.pnpm`, `.cargo`, `.gradle`, `.ssh`, `.git`, `.gemini`, `.codex`, `.claude`, `.cursor`, `go-build`, etc.) are automatically skipped and blocked from deletion.
+2. **Restricted Trash Scope**: `trash_leftover` only accepts direct children of `~/Library/Application Support`, `~/Library/Caches`, or hidden dot-directories directly under `~`.
+3. **Always Recoverable**: Uses Finder AppleScript (`tell application "Finder" to delete POSIX file ...`) to move items to macOS Trash — never irreversible `rm -rf`.
 
 ---
 
 ## Contributing Community Rules
 
-Know a popular macOS app or AI tool that leaves hidden folders behind? Submit a PR to `rules/known-leftovers.json`!
+Know a macOS app or AI IDE that leaves hidden folders behind? Submit a PR to [`rules/known-leftovers.json`](./rules/known-leftovers.json)!
 
 ## License
 
-MIT
+[MIT](./LICENSE)

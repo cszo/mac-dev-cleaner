@@ -30,17 +30,34 @@
 
 ---
 
-## 三种使用方式一览
+## 四种使用方式一览
 
 | 使用方式 | 适用场景 | 需要额外配 API Key 吗？ |
 | --- | --- | --- |
-| **1. MCP Server（最推荐）** | 接入 Claude Code / Cursor / Antigravity / Codex，用自然语言扫描、拆解、清理 | **不需要**（直接复用你的 AI 助手） |
-| **2. Agent Skill** | 给任意支持 Skills 的 AI 助手装上标准安全清理工作流 | **不需要**（`npx skills add cszo/mac-dev-cleaner`） |
-| **3. 独立 CLI** | 终端一条命令查残留、看监听端口归属、看统一内存与 Swap | **不需要**（内置社区残留规则库） |
+| **1. 本地可视化页面（Web UI）** | 一条命令拉起浏览器面板（`npx mac-dev-cleaner ui`），可视化看残留/拆目录/看内存/管端口 | **不需要**（零依赖纯本地运行） |
+| **2. MCP Server（AI 联动推荐）** | 接入 Claude Code / Cursor / Antigravity / Codex，用自然语言扫描、拆解、清理 | **不需要**（直接复用你的 AI 助手） |
+| **3. Agent Skill** | 给任意支持 Skills 的 AI 助手装上标准安全清理工作流 | **不需要**（`npx skills add cszo/mac-dev-cleaner`） |
+| **4. 独立 CLI** | 终端一条命令查残留、看监听端口归属、看统一内存与 Swap | **不需要**（内置社区残留规则库） |
 
 ---
 
-## 方式一：作为 MCP Server 使用（最推荐）
+## 方式一：本地可视化页面（零依赖 Web UI）
+
+一条命令即可在浏览器打开仅限本机访问（`127.0.0.1`）的轻量可视化面板，支持自动深浅色主题与 **中文 / EN** 切换：
+
+```bash
+npx mac-dev-cleaner ui
+# 可选：自定义端口或不自动打开浏览器
+npx mac-dev-cleaner ui --port=4173 --no-open
+```
+
+- **已卸载应用残留**：支持按「可放心删 / 先确认」筛选、一键原地 **拆解目录** 看内部大文件、Finder 打开、行内二次确认 **移至废纸篓**。
+- **统一内存与 Swap**：交互式点击拆解活跃 App / 系统 Wired / 压缩内存 / 文件缓存 / SSD Swap 与进程 RSS 的关系。
+- **监听端口**：按「研发项目 / 桌面应用」筛选，直观查看运行时长、内存占用与同进程多端口提示，支持一键打开本地链接或安全释放。
+
+---
+
+## 方式二：作为 MCP Server 使用（AI 联动推荐）
 
 把 `mac-dev-cleaner` 配置成 stdio MCP Server，你的 AI 助手就能直接帮你扫盘、拆目录、解读风险，并在你确认后安全移入废纸篓。
 
@@ -81,7 +98,7 @@ codex mcp add mac-dev-cleaner -- npx -y mac-dev-cleaner mcp
 
 ---
 
-## 方式二：作为 Agent Skill 安装
+## 方式三：作为 Agent Skill 安装
 
 仓库已内置标准 Agent Skill：[`skills/mac-dev-cleaner/SKILL.md`](./skills/mac-dev-cleaner/SKILL.md)。
 
@@ -103,7 +120,7 @@ npx skills add cszo/mac-dev-cleaner
 
 ---
 
-## 方式三：作为轻量 CLI 直接运行
+## 方式四：作为轻量 CLI 直接运行
 
 ```bash
 # 扫描已卸载应用与 AI 工具残留（默认 >= 10 MB）

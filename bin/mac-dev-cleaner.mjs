@@ -2,6 +2,7 @@
 import { startMcpServer } from "../src/mcp.mjs"
 import { inspectDirectory, scanOrphanedApps, trashLeftover } from "../src/scanner.mjs"
 import { getMacMemory, listListeningPorts } from "../src/system.mjs"
+import { startUiServer } from "../src/ui-server.mjs"
 
 function formatMb(mb) {
   if (mb >= 1024) return `${(mb / 1024).toFixed(2)} GB`
@@ -12,6 +13,7 @@ function printHelp() {
   console.log(`mac-dev-cleaner - Lightweight macOS developer leftover scanner, port & memory inspector + MCP Server
 
 Usage:
+  mac-dev-cleaner ui [--port=4173] [--no-open]               Launch zero-dep local Web UI dashboard
   mac-dev-cleaner scan [--min-mb=10] [--limit=30] [--json]   Scan uninstalled app & AI tool leftovers
   mac-dev-cleaner inspect <path> [--json]                    Inspect top subdirectories inside a path
   mac-dev-cleaner trash <path>                               Safely move an allowed leftover to macOS Trash
@@ -28,6 +30,14 @@ async function main() {
 
   if (cmd === "mcp") {
     startMcpServer()
+    return
+  }
+
+  if (cmd === "ui") {
+    const portArg = args.find((a) => a.startsWith("--port="))
+    const port = portArg ? Number.parseInt(portArg.split("=")[1], 10) || 4173 : 4173
+    const openBrowser = !args.includes("--no-open")
+    startUiServer({ port, openBrowser })
     return
   }
 

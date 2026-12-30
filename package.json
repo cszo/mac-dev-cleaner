@@ -1,6 +1,6 @@
 {
   "name": "mac-dev-cleaner",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lightweight macOS developer disk leftover scanner, port inspector & memory analyzer with built-in MCP Server and Agent Skill.",
   "type": "module",
   "license": "MIT",
@@ -40,6 +40,7 @@
     "pearcleaner"
   ],
   "scripts": {
+    "ui": "node ./bin/mac-dev-cleaner.mjs ui",
     "scan": "node ./bin/mac-dev-cleaner.mjs scan",
     "ports": "node ./bin/mac-dev-cleaner.mjs ports",
     "memory": "node ./bin/mac-dev-cleaner.mjs memory",

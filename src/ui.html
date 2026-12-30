@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mac-dev-cleaner — Local Dashboard</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --muted: #f1f5f9;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --fg-muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.1);
+      --violet: #7c3aed;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --muted: #1e293b;
+        --border: #1f2937;
+        --fg: #f8fafc;
+        --fg-muted: #94a3b8;
+        --primary: #60a5fa;
+        --primary-soft: rgba(96, 165, 250, 0.15);
+        --ok: #34d399;
+        --ok-soft: rgba(52, 211, 153, 0.15);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.15);
+        --danger: #fb7185;
+        --danger-soft: rgba(251, 113, 133, 0.15);
+        --violet: #a78bfa;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 20px 18px 48px; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--muted); color: var(--fg-muted);
+    }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); }
+    .pill-blue { background: var(--primary-soft); color: var(--primary); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--fg); font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all 0.14s; text-decoration: none;
+    }
+    .btn:hover { background: var(--muted); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--primary); }
+    .btn-danger { border-color: rgba(225,29,72,0.35); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger-soft); }
+    .btn-danger-solid { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-danger-solid:hover { filter: brightness(1.08); background: var(--danger); }
+    .tabs {
+      display: flex; gap: 6px; border-bottom: 1px solid var(--border);
+      margin-bottom: 16px; padding-bottom: 8px; flex-wrap: wrap;
+    }
+    .tab {
+      padding: 7px 14px; border-radius: 8px; border: none; background: transparent;
+      color: var(--fg-muted); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--primary-soft); color: var(--primary); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .search {
+      flex: 1; min-width: 200px; padding: 7px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      font-size: 13px; outline: none;
+    }
+    .search:focus { border-color: var(--primary); }
+    .list { border: 1px solid var(--border); border-radius: 12px; background: var(--card); overflow: hidden; }
+    .row {
+      padding: 11px 14px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .row:last-child { border-bottom: none; }
+    .row-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .row-left { min-width: 0; flex: 1; }
+    .row-title { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-weight: 600; }
+    .row-sub { font-size: 12px; color: var(--fg-muted); margin-top: 2px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .path-text { font-size: 11px; color: var(--fg-muted); word-break: break-all; margin-top: 2px; }
+    .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+    .inspect-box {
+      background: var(--muted); border-radius: 8px; padding: 9px 12px;
+      font-size: 12px; margin-top: 4px;
+    }
+    .inspect-row {
+      display: flex; justify-content: space-between; gap: 8px;
+      padding: 2px 0; border-bottom: 1px dashed var(--border);
+    }
+    .inspect-row:last-child { border-bottom: none; }
+    .bar {
+      display: flex; height: 42px; border-radius: 9px; overflow: hidden; gap: 2px;
+      margin: 10px 0;
+    }
+    .bar-seg {
+      border: none; color: #fff; font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0 4px; transition: opacity 0.15s, transform 0.15s;
+      overflow: hidden; white-space: nowrap;
+    }
+    .bar-seg:hover { filter: brightness(1.06); }
+    .bar-seg.dim { opacity: 0.25; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat-box { background: var(--muted); border-radius: 10px; padding: 10px 12px; }
+    .stat-label { font-size: 11px; color: var(--fg-muted); }
+    .stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 50;
+      padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18); display: none;
+    }
+    .toast.ok { background: #065f46; color: #ecfdf5; display: block; }
+    .toast.err { background: #9f1239; color: #fff1f2; display: block; }
+    .empty { padding: 36px 16px; text-align: center; color: var(--fg-muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand">
+        <h1>mac-dev-cleaner</h1>
+        <span class="pill pill-blue">v0.2 · Local Only</span>
+        <span id="memBadge" class="pill">Loading…</span>
+      </div>
+      <div class="actions">
+        <button id="langBtn" class="btn">EN / 中文</button>
+        <button id="refreshBtn" class="btn">↻ <span data-i18n="refresh">刷新</span></button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="orphans">🧹 <span data-i18n="tabOrphans">已卸载应用残留</span> <span id="orphanCount" class="pill">…</span></button>
+      <button class="tab" data-tab="memory">🧠 <span data-i18n="tabMemory">统一内存与 Swap</span></button>
+      <button class="tab" data-tab="ports">🔌 <span data-i18n="tabPorts">监听端口</span> <span id="portCount" class="pill">…</span></button>
+    </div>
+
+    <div id="view-orphans"></div>
+    <div id="view-memory" style="display:none"></div>
+    <div id="view-ports" style="display:none"></div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const I18N = {
+      zh: {
+        refresh: "刷新",
+        tabOrphans: "已卸载应用残留",
+        tabMemory: "统一内存与 Swap",
+        tabPorts: "监听端口",
+        orphanHint: "参考 Pearcleaner 孤儿扫描：比对已安装应用与输入法，揪出卸载后残留的配置与缓存。所有清理仅移至 macOS 废纸篓，随时可还原。",
+        searchOrphan: "搜索目录名 / 路径 / 说明…",
+        all: "全部",
+        safe: "可放心删",
+        caution: "先确认",
+        inspect: "拆解目录",
+        hideInspect: "收起",
+        finder: "Finder",
+        trash: "移至废纸篓",
+        confirmTrash: "确认移入？",
+        noOrphans: "未发现大体积残留目录，非常干净！",
+        scanning: "正在扫描本机目录…",
+        memTitle: "统一内存与 SSD Swap 拆解",
+        memHint: "点击任意色块查看该部分是否在 16GB/物理内存条内，以及是否计入进程 RSS。",
+        active: "活跃 App",
+        wired: "系统 Wired",
+        compressed: "压缩内存",
+        cached: "文件缓存",
+        inactive: "空闲/非活跃",
+        swap: "SSD Swap 交换",
+        searchPort: "搜索端口号 / 项目 / 应用 / PID…",
+        project: "研发项目",
+        app: "桌面应用",
+        open: "打开",
+        kill: "释放",
+        confirmKill: "确认终止？",
+      },
+      en: {
+        refresh: "Refresh",
+        tabOrphans: "App Leftovers",
+        tabMemory: "Memory & Swap",
+        tabPorts: "Listening Ports",
+        orphanHint: "Pearcleaner-style scan comparing Application Support, Caches & home dot-dirs against installed apps. Deletions only move to macOS Trash.",
+        searchOrphan: "Filter by name, path, or description…",
+        all: "All",
+        safe: "Safe",
+        caution: "Check First",
+        inspect: "Inspect",
+        hideInspect: "Hide",
+        finder: "Finder",
+        trash: "Move to Trash",
+        confirmTrash: "Confirm Trash?",
+        noOrphans: "No large leftover directories found!",
+        scanning: "Scanning local directories…",
+        memTitle: "Unified Memory & SSD Swap Breakdown",
+        memHint: "Click any block to see whether it lives inside physical RAM or SSD, and whether it counts toward process RSS.",
+        active: "Active App",
+        wired: "Wired",
+        compressed: "Compressed",
+        cached: "Cached Files",
+        inactive: "Free/Inactive",
+        swap: "SSD Swap",
+        searchPort: "Filter by port, project, app, or PID…",
+        project: "Dev Projects",
+        app: "Desktop Apps",
+        open: "Open",
+        kill: "Kill",
+        confirmKill: "Confirm Kill?",
+      }
+    };
+
+    let lang = navigator.language?.startsWith("zh") ? "zh" : "en";
+    const t = (k) => I18N[lang][k] || k;
+    const fmtMb = (mb) => mb >= 1024 ? (mb / 1024).toFixed(2) + " GB" : Math.round(mb) + " MB";
+
+    let activeTab = "orphans";
+    let orphansData = null;
+    let memoryData = null;
+    let portsData = null;
+    let orphanQuery = "";
+    let orphanFilter = "all";
+    let portQuery = "";
+    let portFilter = "all";
+    let confirmTrashPath = null;
+    let confirmKillPid = null;
+    let inspectedMap = {};
+    let selectedMemSeg = null;
+    let toastTimer = null;
+
+    function showToast(text, ok = true) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.className = "toast " + (ok ? "ok" : "err");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = "toast"; }, 3800);
+    }
+
+    function applyStaticI18n() {
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+    }
+
+    async function loadMemory() {
+      const res = await fetch("/api/memory");
+      const json = await res.json();
+      if (json.ok) {
+        memoryData = json.memory;
+        const badge = document.getElementById("memBadge");
+        badge.textContent = `${memoryData.usedGb}/${memoryData.totalGb}G (${memoryData.usedPct}%) · Swap ${fmtMb(memoryData.swapUsedMb)}`;
+        badge.className = "pill " + (memoryData.pressure === "critical" ? "pill-danger" : memoryData.pressure === "warn" ? "pill-warn" : "pill-ok");
+        renderMemory();
+      }
+    }
+
+    async function loadOrphans() {
+      document.getElementById("view-orphans").innerHTML = `<div class="card empty">${t("scanning")}</div>`;
+      const res = await fetch("/api/orphans?minMb=10");
+      const json = await res.json();
+      if (json.ok) {
+        orphansData = json;
+        document.getElementById("orphanCount").textContent = `${json.count} · ${json.totalGb}G`;
+        renderOrphans();
+      }
+    }
+
+    async function loadPorts() {
+      const res = await fetch("/api/ports");
+      const json = await res.json();
+      if (json.ok) {
+        portsData = json.ports;
+        document.getElementById("portCount").textContent = String(portsData.length);
+        renderPorts();
+      }
+    }
+
+    function renderOrphans() {
+      const root = document.getElementById("view-orphans");
+      if (!orphansData) return;
+      const items = orphansData.items.filter((item) => {
+        if (orphanFilter !== "all" && item.verdict !== orphanFilter) return false;
+        if (!orphanQuery) return true;
+        const q = orphanQuery.toLowerCase();
+        return item.name.toLowerCase().includes(q) || item.displayPath.toLowerCase().includes(q) || (item.what || "").toLowerCase().includes(q);
+      });
+
+      const totalVisibleMb = items.reduce((s, x) => s + x.sizeMb, 0);
+
+      root.innerHTML = `
+        <div class="card">
+          <div style="font-size:12.5px;color:var(--fg-muted);margin-bottom:10px">${t("orphanHint")}</div>
+          <div class="toolbar" style="margin-bottom:0">
+            <div class="actions">
+              <button class="btn ${orphanFilter === "all" ? "btn-primary" : ""}" data-of="all">${t("all")} (${orphansData.items.length})</button>
+              <button class="btn ${orphanFilter === "safe" ? "btn-primary" : ""}" data-of="safe">${t("safe")}</button>
+              <button class="btn ${orphanFilter === "caution" ? "btn-primary" : ""}" data-of="caution">${t("caution")}</button>
+            </div>
+            <input id="orphanSearch" class="search" value="${orphanQuery.replace(/"/g, "&quot;")}" placeholder="${t("searchOrphan")}" />
+            <span class="pill pill-warn mono">${items.length} · ${fmtMb(totalVisibleMb)}</span>
+          </div>
+        </div>
+        ${items.length === 0 ? `<div class="list empty">${t("noOrphans")}</div>` : `
+          <div class="list">
+            ${items.map((item) => {
+              const isConfirm = confirmTrashPath === item.path;
+              const insp = inspectedMap[item.path];
+              const vClass = item.verdict === "safe" ? "pill-ok" : "pill-warn";
+              const vLabel = item.verdict === "safe" ? t("safe") : t("caution");
+              return `
+                <div class="row">
+                  <div class="row-main">
+                    <div class="row-left">
+                      <div class="row-title">
+                        <span>${escapeHtml(item.name)}</span>
+                        <span class="pill">${escapeHtml(item.location)}</span>
+                        <span class="pill ${vClass}">${vLabel}</span>
+                        <span class="mono" style="color:var(--warn)">${fmtMb(item.sizeMb)}</span>
+                      </div>
+                      <div class="row-sub">${escapeHtml(item.what || "")}${item.reason ? " · " + escapeHtml(item.reason) : ""}</div>
+                      <div class="path-text mono">${escapeHtml(item.displayPath)}</div>
+                    </div>
+                    <div class="actions">
+                      <button class="btn" data-inspect="${encodeURIComponent(item.path)}">${insp ? t("hideInspect") : t("inspect")}</button>
+                      <button class="btn" data-reveal="${encodeURIComponent(item.path)}">${t("finder")}</button>
+                      <button class="btn ${isConfirm ? "btn-danger-solid" : "btn-danger"}" data-trash="${encodeURIComponent(item.path)}">${isConfirm ? t("confirmTrash") : t("trash")}</button>
+                    </div>
+                  </div>
+                  ${insp ? `
+                    <div class="inspect-box mono">
+                      ${insp.topChildren.map((c) => `
+                        <div class="inspect-row">
+                          <span>${c.isDir ? "📁" : "📄"} ${escapeHtml(c.name)}</span>
+                          <strong>${fmtMb(c.sizeMb)}</strong>
+                        </div>
+                      `).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `}
+      `;
+
+      root.querySelectorAll("[data-of]").forEach((b) => b.addEventListener("click", () => {
+        orphanFilter = b.dataset.of;
+        renderOrphans();
+      }));
+      const input = root.querySelector("#orphanSearch");
+      if (input) {
+        input.addEventListener("input", (e) => {
+          orphanQuery = e.target.value;
+          renderOrphans();
+          const el = document.getElementById("orphanSearch");
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        });
+      }
+      root.querySelectorAll("[data-inspect]").forEach((b) => b.addEventListener("click", async () => {
+        const p = decodeURIComponent(b.dataset.inspect);
+        if (inspectedMap[p]) { delete inspectedMap[p]; renderOrphans(); return; }
+        b.disabled = true;
+        const res = await fetch("/api/inspect?path=" + encodeURIComponent(p));
+        const json = await res.json();
+        if (json.ok) { inspectedMap[p] = json; renderOrphans(); }
+        else showToast(json.error || "Inspect failed", false);
+      }));
+      root.querySelectorAll("[data-reveal]").forEach((b) => b.addEventListener("click", async () => {
+        const p = decodeURIComponent(b.dataset.reveal);
+        const res = await fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: p }) });
+        const json = await res.json();
+        if (!json.ok) showToast(json.error || "Failed", false);
+      }));
+      root.querySelectorAll("[data-trash]").forEach((b) => b.addEventListener("click", async () => {
+        const p = decodeURIComponent(b.dataset.trash);
+        if (confirmTrashPath !== p) {
+          confirmTrashPath = p;
+          renderOrphans();
+          setTimeout(() => { if (confirmTrashPath === p) { confirmTrashPath = null; renderOrphans(); } }, 4000);
+          return;
+        }
+        confirmTrashPath = null;
+        b.disabled = true;
+        const res = await fetch("/api/trash", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: p }) });
+        const json = await res.json();
+        if (json.ok) {
+          showToast(json.message || "Moved to Trash", true);
+          orphansData.items = orphansData.items.filter((x) => x.path !== p);
+          orphansData.count = orphansData.items.length;
+          orphansData.totalGb = Number((orphansData.items.reduce((s, x) => s + x.sizeMb, 0) / 1024).toFixed(2));
+          document.getElementById("orphanCount").textContent = `${orphansData.count} · ${orphansData.totalGb}G`;
+          renderOrphans();
+        } else {
+          showToast(json.error || "Failed to trash", false);
+          renderOrphans();
+        }
+      }));
+    }
+
+    function renderMemory() {
+      const root = document.getElementById("view-memory");
+      if (!memoryData) return;
+      const m = memoryData;
+      const inactiveGb = Number(Math.max(0, m.freeGb - m.cachedGb).toFixed(1));
+      const swapGb = Number((m.swapUsedMb / 1024).toFixed(2));
+      const segs = [
+        { id: "active", label: t("active"), val: m.activeGb + "G", w: Math.max(8, (m.activeGb / m.totalGb) * 100), bg: "#2563eb", note: lang === "zh" ? "在物理内存内 · 计入压力 · 计入进程 RSS。正在活跃读写的未压缩应用数据。" : "Inside RAM · Counts in RSS. Actively used uncompressed app pages." },
+        { id: "wired", label: t("wired"), val: m.wiredGb + "G", w: Math.max(8, (m.wiredGb / m.totalGb) * 100), bg: "#d97706", note: lang === "zh" ? "在物理内存内 · 计入压力 · 不计入 RSS。macOS 内核、驱动及统一内存分给 GPU 的显存。" : "Inside RAM · Excluded from RSS. Kernel, drivers & Apple Silicon GPU memory." },
+        { id: "compressed", label: t("compressed"), val: m.compressedGb + "G", w: Math.max(8, (m.compressedGb / m.totalGb) * 100), bg: "#7c3aed", note: lang === "zh" ? "在物理内存内 · 计入压力 · 不计入 RSS。系统把旧进程内存实时压扁存放在 RAM 中。" : "Inside RAM · Excluded from RSS. Idle app pages compressed in RAM by macOS." },
+        { id: "cached", label: t("cached"), val: m.cachedGb + "G", w: Math.max(7, (m.cachedGb / m.totalGb) * 100), bg: "#059669", note: lang === "zh" ? "在物理内存内 · 弹性可秒回收 · 不计入压力。用于磁盘加速的文件缓存。" : "Inside RAM · Instantly reclaimable file cache." },
+        { id: "inactive", label: t("inactive"), val: inactiveGb + "G", w: Math.max(7, (inactiveGb / m.totalGb) * 100), bg: "#64748b", note: lang === "zh" ? "在物理内存内 · 含未压缩的非活跃页与纯空闲内存。" : "Inside RAM · Uncompressed inactive pages & free RAM." },
+      ];
+      const activeSeg = segs.find((s) => s.id === selectedMemSeg) || (selectedMemSeg === "swap" ? {
+        label: t("swap"),
+        val: swapGb + " GB",
+        note: lang === "zh" ? "在 SSD 硬盘上 · 不在物理内存内 · 不计入 RSS。压缩区满后溢写到硬盘的交换空间。" : "On SSD disk · Outside physical RAM · Excluded from RSS."
+      } : null);
+
+      root.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong>${t("memTitle")}</strong>
+            <span class="mono" style="font-weight:700">${m.usedGb} / ${m.totalGb} GB (${m.usedPct}%)</span>
+          </div>
+          <div style="font-size:12px;color:var(--fg-muted);margin-top:4px">${t("memHint")}</div>
+          <div class="bar">
+            ${segs.map((s) => `
+              <button class="bar-seg ${selectedMemSeg && selectedMemSeg !== s.id ? "dim" : ""}" data-mseg="${s.id}" style="width:${s.w}%;background:${s.bg}">
+                <span>${s.label}</span>
+                <span class="mono" style="opacity:0.9">${s.val}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="grid-4" style="margin-top:12px">
+            <div class="stat-box"><div class="stat-label">${t("active")}</div><div class="stat-val mono">${m.activeGb} GB</div></div>
+            <div class="stat-box"><div class="stat-label">${t("wired")}</div><div class="stat-val mono">${m.wiredGb} GB</div></div>
+            <div class="stat-box"><div class="stat-label">${t("compressed")}</div><div class="stat-val mono">${m.compressedGb} GB</div></div>
+            <div class="stat-box" style="cursor:pointer;border:1px solid ${selectedMemSeg === "swap" ? "var(--danger)" : "transparent"}" data-mseg="swap">
+              <div class="stat-label" style="color:var(--danger)">${t("swap")} (SSD)</div>
+              <div class="stat-val mono" style="color:var(--danger)">${fmtMb(m.swapUsedMb)}</div>
+            </div>
+          </div>
+          ${activeSeg ? `
+            <div class="inspect-box" style="margin-top:12px">
+              <strong>${activeSeg.label} (${activeSeg.val})</strong>
+              <div style="color:var(--fg-muted);margin-top:3px">${activeSeg.note}</div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      root.querySelectorAll("[data-mseg]").forEach((el) => el.addEventListener("click", () => {
+        const id = el.dataset.mseg;
+        selectedMemSeg = selectedMemSeg === id ? null : id;
+        renderMemory();
+      }));
+    }
+
+    function renderPorts() {
+      const root = document.getElementById("view-ports");
+      if (!portsData) return;
+      const items = portsData.filter((p) => {
+        if (portFilter !== "all" && p.category !== portFilter) return false;
+        if (!portQuery) return true;
+        const q = portQuery.toLowerCase();
+        return String(p.port).includes(q) || p.owner.toLowerCase().includes(q) || p.command.toLowerCase().includes(q) || (p.cwd || "").toLowerCase().includes(q) || String(p.pid).includes(q);
+      });
+
+      root.innerHTML = `
+        <div class="card">
+          <div class="toolbar" style="margin-bottom:0">
+            <div class="actions">
+              <button class="btn ${portFilter === "all" ? "btn-primary" : ""}" data-pf="all">${t("all")} (${portsData.length})</button>
+              <button class="btn ${portFilter === "project" ? "btn-primary" : ""}" data-pf="project">${t("project")}</button>
+              <button class="btn ${portFilter === "app" ? "btn-primary" : ""}" data-pf="app">${t("app")}</button>
+            </div>
+            <input id="portSearch" class="search" value="${portQuery.replace(/"/g, "&quot;")}" placeholder="${t("searchPort")}" />
+          </div>
+        </div>
+        <div class="list">
+          ${items.map((p) => {
+            const isConfirm = confirmKillPid === p.pid;
+            const canOpen = p.category === "project" || p.port === 9222;
+            const url = p.port === 9222 ? "http://localhost:9222/json/list" : `http://localhost:${p.port}`;
+            return `
+              <div class="row">
+                <div class="row-main">
+                  <div class="row-left">
+                    <div class="row-title">
+                      <span class="pill pill-ok mono">:${p.port}</span>
+                      <span class="pill ${p.category === "project" ? "pill-blue" : ""}">${p.category === "project" ? t("project") : p.category === "app" ? t("app") : "sys"}</span>
+                      <span>${escapeHtml(p.owner)}</span>
+                      <span class="mono" style="font-size:11px;color:var(--fg-muted)">PID ${p.pid}</span>
+                      ${p.uptime ? `<span class="pill mono">⏱ ${escapeHtml(p.uptime)}</span>` : ""}
+                      ${p.rssMb > 0 ? `<span class="pill mono">${fmtMb(p.rssMb)}</span>` : ""}
+                      ${p.sharedPortsCount > 1 ? `<span class="pill pill-warn">${p.sharedPortsCount} ports / PID</span>` : ""}
+                    </div>
+                    <div class="path-text mono">${escapeHtml(p.cwd || p.fullCommand)}</div>
+                  </div>
+                  <div class="actions">
+                    ${canOpen ? `<a class="btn" href="${url}" target="_blank" rel="noopener noreferrer">↗ ${t("open")}</a>` : ""}
+                    <button class="btn ${isConfirm ? "btn-danger-solid" : "btn-danger"}" data-kill="${p.pid}">${isConfirm ? t("confirmKill") : t("kill")}</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      root.querySelectorAll("[data-pf]").forEach((b) => b.addEventListener("click", () => {
+        portFilter = b.dataset.pf;
+        renderPorts();
+      }));
+      const input = root.querySelector("#portSearch");
+      if (input) {
+        input.addEventListener("input", (e) => {
+          portQuery = e.target.value;
+          renderPorts();
+          const el = document.getElementById("portSearch");
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        });
+      }
+      root.querySelectorAll("[data-kill]").forEach((b) => b.addEventListener("click", async () => {
+        const pid = Number(b.dataset.kill);
+        if (confirmKillPid !== pid) {
+          confirmKillPid = pid;
+          renderPorts();
+          setTimeout(() => { if (confirmKillPid === pid) { confirmKillPid = null; renderPorts(); } }, 4000);
+          return;
+        }
+        confirmKillPid = null;
+        const res = await fetch("/api/kill-port", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pid }) });
+        const json = await res.json();
+        showToast(json.message || json.error || "Done", Boolean(json.ok));
+        setTimeout(() => void loadPorts(), 500);
+      }));
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === btn));
+      ["orphans", "memory", "ports"].forEach((k) => {
+        document.getElementById("view-" + k).style.display = k === activeTab ? "" : "none";
+      });
+    }));
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "zh" ? "en" : "zh";
+      applyStaticI18n();
+      renderOrphans();
+      renderMemory();
+      renderPorts();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      void loadMemory();
+      if (activeTab === "orphans") void loadOrphans();
+      if (activeTab === "ports") void loadPorts();
+    });
+
+    applyStaticI18n();
+    void Promise.all([loadMemory(), loadOrphans(), loadPorts()]);
+  </script>
+</body>
+</html>

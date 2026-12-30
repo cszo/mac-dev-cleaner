@@ -28,17 +28,34 @@ Modern AI coding tools (Trae, Windsurf, CodeBuddy, ZCode, Cursor, Qoder, etc.) s
 
 ---
 
-## 3 Ways to Use
+## 4 Ways to Use
 
 | Mode | Best For | Zero Extra API Key? |
 | --- | --- | --- |
-| **1. MCP Server** | Let Claude Code / Cursor / Antigravity / Codex scan, inspect & safely trash via natural language | Yes (uses your agent's own LLM) |
-| **2. Agent Skill** | Teach any Skills-compatible AI agent the full safe inspection & cleanup workflow | Yes (`npx skills add cszo/mac-dev-cleaner`) |
-| **3. CLI** | Quick terminal checks for leftovers, listening ports, and unified memory/Swap | Yes (built-in community rule base) |
+| **1. Local Web UI** | One-command browser dashboard (`npx mac-dev-cleaner ui`) with visual memory bar, leftover inspector & inline confirm trash | Yes (100% offline, 0 deps) |
+| **2. MCP Server** | Let Claude Code / Cursor / Antigravity / Codex scan, inspect & safely trash via natural language | Yes (uses your agent's own LLM) |
+| **3. Agent Skill** | Teach any Skills-compatible AI agent the full safe inspection & cleanup workflow | Yes (`npx skills add cszo/mac-dev-cleaner`) |
+| **4. CLI** | Quick terminal checks for leftovers, listening ports, and unified memory/Swap | Yes (built-in community rule base) |
 
 ---
 
-## 1. Use as an MCP Server (Recommended)
+## 1. Local Web UI (Zero-Dependency Visual Dashboard)
+
+Launch a local-only (`127.0.0.1`) visual dashboard right in your browser — supports automatic Light/Dark mode and `EN / 中文` switching:
+
+```bash
+npx mac-dev-cleaner ui
+# Optional: custom port or don't auto-open browser
+npx mac-dev-cleaner ui --port=4173 --no-open
+```
+
+- **App Leftovers Tab**: Filter by `Safe / Check First`, click **Inspect** to expand top subfolders inline, open in Finder, or **Move to Trash** with two-step inline confirmation.
+- **Memory & Swap Tab**: Interactive Unified Memory breakdown (Active, Wired, Compressed, Cached Files, Free/Inactive) + SSD Swap.
+- **Listening Ports Tab**: Filter by Dev Projects / Desktop Apps, see uptime & RSS, open `localhost` ports in one click, or safely terminate idle dev processes.
+
+---
+
+## 2. Use as an MCP Server (Recommended)
 
 Connect `mac-dev-cleaner` as a stdio MCP server so your AI coding assistant can scan your Mac, inspect unfamiliar folders, explain what is safe to delete, and move approved items to Trash.
 
@@ -79,7 +96,7 @@ codex mcp add mac-dev-cleaner -- npx -y mac-dev-cleaner mcp
 
 ---
 
-## 2. Use as an Agent Skill
+## 3. Use as an Agent Skill
 
 This repository ships an official Agent Skill at [`skills/mac-dev-cleaner/SKILL.md`](./skills/mac-dev-cleaner/SKILL.md).
 
@@ -101,7 +118,7 @@ Copy `skills/mac-dev-cleaner/SKILL.md` into your agent's global skills folder (e
 
 ---
 
-## 3. Use as a Standalone CLI
+## 4. Use as a Standalone CLI
 
 ```bash
 # Scan uninstalled app & AI tool leftovers

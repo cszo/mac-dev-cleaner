@@ -1,0 +1,90 @@
+{
+  "version": "1.0.0",
+  "description": "Community knowledge base of common macOS developer & AI coding tool leftover directories. PRs welcome!",
+  "entries": [
+    {
+      "match": ["trae", "trae-cn", "trae cn", "trae solo", "trae solo cn"],
+      "what": "ByteDance Trae AI IDE leftover data & extensions",
+      "whatZh": "字节跳动 Trae AI IDE 残留数据与扩展",
+      "verdict": "safe",
+      "reasonZh": "未检测到 Trae 应用本体，属于已卸载 IDE 的插件与缓存残留，可放心移至废纸篓。"
+    },
+    {
+      "match": ["windsurf"],
+      "what": "Codeium Windsurf AI IDE leftover data",
+      "whatZh": "Codeium Windsurf AI IDE 残留数据",
+      "verdict": "safe",
+      "reasonZh": "未检测到 Windsurf 本体，清理仅移除旧配置与扩展缓存。"
+    },
+    {
+      "match": ["codebuddy", "codebuddycn", "codebuddy cn", "codebuddyextension"],
+      "what": "Tencent CodeBuddy AI IDE leftover data",
+      "whatZh": "腾讯 CodeBuddy AI IDE 残留插件与缓存",
+      "verdict": "safe",
+      "reasonZh": "未检测到 CodeBuddy 本体，残留的插件与缓存可直接清理。"
+    },
+    {
+      "match": ["zcode"],
+      "what": "Zhipu ZCode AI coding tool preinstalled runtime bundle",
+      "whatZh": "智谱 ZCode 预装工具包（含 LibreOffice/Python/Pandoc 等）",
+      "verdict": "safe",
+      "reasonZh": "首次启动自动下载的内置运行时包，卸载后可放心移至废纸篓。"
+    },
+    {
+      "match": ["qoder", "qodercn"],
+      "what": "Alibaba Qoder AI IDE leftover data",
+      "whatZh": "阿里 Qoder AI IDE 残留数据",
+      "verdict": "safe",
+      "reasonZh": "未检测到 Qoder 本体，属于已卸载 IDE 缓存残留。"
+    },
+    {
+      "match": ["larkshell", "feishu", "lark"],
+      "what": "Feishu / Lark desktop local cache & data",
+      "whatZh": "飞书 / Lark 桌面端本地缓存与数据",
+      "verdict": "caution",
+      "reasonZh": "若已卸载飞书且不需要保留本地记录可放心清理；若仍使用请保留。"
+    },
+    {
+      "match": ["微信开发者工具"],
+      "what": "WeChat DevTools mini-program cache",
+      "whatZh": "微信开发者工具小程序编译缓存",
+      "verdict": "safe",
+      "reasonZh": "未检测到微信开发者工具本体，主要是编译缓存，可安全清理。"
+    },
+    {
+      "match": ["tabnine"],
+      "what": "TabNine AI completion local model cache",
+      "whatZh": "TabNine 代码补全插件本地模型缓存",
+      "verdict": "safe",
+      "reasonZh": "旧版代码补全插件模型缓存，若已不用 TabNine 可放心清理。"
+    },
+    {
+      "match": ["devin"],
+      "what": "Devin AI desktop / agent leftover data",
+      "whatZh": "Devin AI 工具残留数据",
+      "verdict": "safe",
+      "reasonZh": "未检测到对应应用本体，可先确认后移至废纸篓。"
+    },
+    {
+      "match": ["grok"],
+      "what": "xAI Grok CLI local config or cache",
+      "whatZh": "xAI Grok CLI 配置与本地缓存",
+      "verdict": "caution",
+      "reasonZh": "若仍在终端使用 grok CLI 请保留；不再使用可先点开目录确认再清理。"
+    },
+    {
+      "match": ["gitkraken", "gitkrakencli"],
+      "what": "GitKraken desktop / CLI leftover data",
+      "whatZh": "GitKraken 客户端 / CLI 残留数据",
+      "verdict": "caution",
+      "reasonZh": "若不再使用 GitKraken 客户端或 gk CLI 可放心清理。"
+    },
+    {
+      "match": ["dotslash"],
+      "what": "Meta DotSlash executable cache",
+      "whatZh": "Meta DotSlash 可执行文件下载缓存",
+      "verdict": "safe",
+      "reasonZh": "属于可再生二进制缓存，删除后若需要会自动重新下载。"
+    }
+  ]
+}

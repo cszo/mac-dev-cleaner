@@ -1,0 +1,47 @@
+{
+  "name": "mac-dev-cleaner",
+  "version": "0.1.0",
+  "description": "Lightweight macOS developer disk leftover scanner, port inspector & memory analyzer with built-in MCP Server and Agent Skill.",
+  "type": "module",
+  "license": "MIT",
+  "author": "cszo",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cszo/mac-dev-cleaner.git"
+  },
+  "homepage": "https://github.com/cszo/mac-dev-cleaner#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "os": [
+    "darwin"
+  ],
+  "bin": {
+    "mac-dev-cleaner": "./bin/mac-dev-cleaner.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "rules/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "macos",
+    "cleaner",
+    "developer",
+    "ai-coding",
+    "mcp",
+    "agent-skill",
+    "disk",
+    "ports",
+    "pearcleaner"
+  ],
+  "scripts": {
+    "scan": "node ./bin/mac-dev-cleaner.mjs scan",
+    "ports": "node ./bin/mac-dev-cleaner.mjs ports",
+    "memory": "node ./bin/mac-dev-cleaner.mjs memory",
+    "mcp": "node ./bin/mac-dev-cleaner.mjs mcp"
+  }
+}

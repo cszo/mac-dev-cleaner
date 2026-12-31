@@ -33,7 +33,7 @@ npx mac-dev-cleaner ui
 > Requires Node.js 18+. No `.dmg`, no background daemon, no global install. Scanning is read-only and stays on `127.0.0.1` — press `Ctrl+C` to exit with zero footprint.
 
 <p align="center">
-  <img src="./docs/demo-en.gif" alt="mac-dev-cleaner local Web UI demo" width="100%" />
+  <img src="https://raw.githubusercontent.com/cszo/mac-dev-cleaner/main/docs/demo-en.gif?v=2" alt="mac-dev-cleaner local Web UI demo" width="100%" />
 </p>
 
 <p align="center">

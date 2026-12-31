@@ -33,7 +33,7 @@ npx mac-dev-cleaner ui
 > 需 Node.js 18+，不用下 `.dmg`、不用常驻后台、无需全局安装。仅在 `127.0.0.1` 运行且默认只读扫描，用完按 `Ctrl+C` 零痕迹退出。
 
 <p align="center">
-  <img src="./docs/demo-zh.gif" alt="mac-dev-cleaner 本地面板演示" width="100%" />
+  <img src="https://raw.githubusercontent.com/cszo/mac-dev-cleaner/main/docs/demo-zh.gif?v=2" alt="mac-dev-cleaner 本地面板演示" width="100%" />
 </p>
 
 <p align="center">

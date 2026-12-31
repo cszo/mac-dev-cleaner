@@ -3,61 +3,46 @@
 [English](./README.md) · **简体中文**
 
 [![npm version](https://img.shields.io/npm/v/mac-dev-cleaner?style=flat-square)](https://www.npmjs.com/package/mac-dev-cleaner)
-[![npm downloads](https://img.shields.io/npm/dm/mac-dev-cleaner?style=flat-square)](https://www.npmjs.com/package/mac-dev-cleaner)
-[![GitHub stars](https://img.shields.io/github/stars/cszo/mac-dev-cleaner?style=flat-square)](https://github.com/cszo/mac-dev-cleaner/stargazers)
 [![MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
 
-**编程工具都卸了，怎么还留着一套办公软件？** 我在 Mac 的一个隐藏目录里，找到了占用 **844 MB 的 LibreOffice**。
+`mac-dev-cleaner` 是一款 macOS 开发工具，用于扫描应用卸载后可能遗留的目录、查询监听 TCP 端口的进程，以及查看内存和交换空间的使用情况。
 
-用一个本地面板查看卸载残留、查找占用端口的进程，也能看内存和 Swap 用了多少。
+工具提供本地 Web 界面和命令行接口，也可通过 MCP 接入 AI 助手。
 
-**macOS · Node.js 18+ · 零外部依赖 · npm 压缩包约 40 KB（v0.2.2）**
+## 快速开始
+
+需要 macOS 和 Node.js 18 或更高版本。
 
 ```bash
 npx mac-dev-cleaner ui
 ```
 
-浏览器会自动打开面板。首次扫描只读取信息，不会移动文件。用完回到终端按 **Ctrl+C** 停止服务。
+命令会启动本地服务并在浏览器中打开面板。初始扫描为只读操作。在终端按 `Ctrl+C` 可停止服务。
+
+如需指定端口并禁用浏览器自动启动，可运行 `npx mac-dev-cleaner ui --port=4173 --no-open`。
 
 ![拆解 ZCode 目录，切换深色模式，查看交换空间并筛选监听端口](./docs/demo-zh.gif)
 
 [静态截图](./docs/screenshot-ui.jpg) · [本地面板](#本地面板) · [命令行](#命令行) · [接入 AI 助手](#接入-ai-助手) · [常见问题](#常见问题)
 
-## 一个 1.71 GB 的隐藏目录里有什么？
-
-这台 Mac 一次扫出了 **27 个疑似残留目录，共 12.63 GB**。沿着 `~/.zcode` 里占用最大的目录往下查，除了办公套件，还能看到 Python 和几种文档处理工具。
-
-```text
-~/.zcode                                       1.71 GB
-└── preinstalled-tools/                        1.63 GB
-    └── production/tools/
-        ├── libreoffice/                        844 MB
-        ├── python/                             567 MB
-        ├── pandoc/                             173 MB
-        ├── poppler/                             79 MB
-        └── qpdf/                                11 MB
-```
-
-**扫出的总量不等于能腾出的空间。** 比如同一次扫描中，`LarkShell` 占了 2.16 GB，里面可能还有飞书的本地聊天记录。先看清内容，再决定要不要清理。
-
 ## 本地面板
 
-| 标签页 | 可以试试 |
+| 标签页 | 功能 |
 | --- | --- |
-| **卸载残留** | 点击占用条，拆解目录。切到「详细」查看路径和判断依据，或用 Finder 打开核对。 |
-| **内存与 Swap** | 点击色块，查看活跃应用、系统占用、压缩内存和文件缓存。点选 Swap，查看系统用了多少硬盘空间做交换。 |
-| **监听端口** | 按端口号、项目名或 PID 搜索。切到「详细」看运行时长和常驻内存，也可以直接打开本地开发服务。 |
+| **卸载残留** | 点击条形图查看目录内容。在「详细」视图中查看路径和识别依据，或在 Finder 中打开目录。 |
+| **内存与 Swap** | 查看活跃应用、系统内存、压缩内存、文件缓存和交换空间的占用情况。 |
+| **监听端口** | 按端口号、项目名或 PID 搜索。在「详细」视图中查看进程运行时长和常驻内存。 |
 
 面板支持中英文和深浅色切换。动图中的端口页使用示例项目名和进程数据。
 
-**操作前留意两件事**
+**操作说明**
 
-- 「可放心删」和「先确认」是规则给出的建议。即使工具认出了目录，里面也可能有你要保留的配置或数据。面板会在你第二次点击确认后，才通过 Finder 将目录移入废纸篓。
+- 「可放心删」和「先确认」是基于规则的分类。扫描总量包含可能仍在使用的配置和数据。请核对目录内容，面板会在二次确认后通过 Finder 将目录移入废纸篓。
 - 「释放」会在确认后向进程发送 `SIGTERM`。一个进程可能同时监听多个端口，终止它会影响正在运行的任务。
 
 ## 命令行
 
-下面的命令只查询信息。拆解目录时，把 `~/.zcode` 换成你实际扫出的路径。
+以下命令均为只读操作。使用 `inspect` 时，将 `~/.zcode` 替换为目标目录。
 
 ```bash
 npx mac-dev-cleaner scan
@@ -67,10 +52,28 @@ npx mac-dev-cleaner ports
 npx mac-dev-cleaner memory
 ```
 
-这四种查询都支持 `--json`。要指定面板端口并关闭浏览器自动弹出功能，可运行 `npx mac-dev-cleaner ui --port=4173 --no-open`。
+上述命令均支持 `--json`。
 
 > [!WARNING]
 > `npx mac-dev-cleaner trash <path>` 会直接把符合路径限制的项目移入废纸篓，**命令行不会二次确认**。请先核对完整路径。项目仍在废纸篓中时，可在 Finder 中选择「放回原处」。
+
+### 目录检查示例
+
+`inspect` 按大小列出指定目录中的直接子项。以下为 ZCode 预装工具目录的示例输出。
+
+```bash
+npx mac-dev-cleaner inspect ~/.zcode/preinstalled-tools/production/tools
+```
+
+```text
+Inspecting ~/.zcode/preinstalled-tools/production/tools (5 entries):
+
+   844 MB  [DIR]  libreoffice
+   567 MB  [DIR]  python
+   173 MB  [DIR]  pandoc
+    79 MB  [DIR]  poppler
+    11 MB  [DIR]  qpdf
+```
 
 ## 接入 AI 助手
 
@@ -124,7 +127,7 @@ npx skills add cszo/mac-dev-cleaner
 
 也可以手动把 [SKILL.md](./skills/mac-dev-cleaner/SKILL.md) 复制到助手的技能目录下，保留 `mac-dev-cleaner/SKILL.md` 这层结构。
 
-> 帮我扫一下这台 Mac，拆开最大的三个目录看看。哪些像预装工具，哪些可能有我自己的数据？先别动任何文件。
+> 扫描疑似残留目录，检查占用空间最大的三项，区分预装工具与可能包含用户数据的目录。仅输出分析结果，不移动文件。
 
 ## 常见问题
 
@@ -142,6 +145,6 @@ npx skills add cszo/mac-dev-cleaner
 
 ## 补充识别规则
 
-遇到误报或想补充软件规则？欢迎[提交 Issue](https://github.com/cszo/mac-dev-cleaner/issues/new) 或修改 [known-leftovers.json](./rules/known-leftovers.json)。请提供应用名称和脱敏后的路径。
+如需报告误报或补充识别规则，请[提交 Issue](https://github.com/cszo/mac-dev-cleaner/issues/new) 或修改 [known-leftovers.json](./rules/known-leftovers.json)。请提供应用名称和脱敏后的路径。
 
 [MIT 许可证](./LICENSE)

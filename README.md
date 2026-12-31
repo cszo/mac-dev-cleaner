@@ -3,46 +3,31 @@
 **English** · [简体中文](./README.zh-CN.md)
 
 [![npm version](https://img.shields.io/npm/v/mac-dev-cleaner?style=flat-square)](https://www.npmjs.com/package/mac-dev-cleaner)
-[![npm downloads](https://img.shields.io/npm/dm/mac-dev-cleaner?style=flat-square)](https://www.npmjs.com/package/mac-dev-cleaner)
-[![GitHub stars](https://img.shields.io/github/stars/cszo/mac-dev-cleaner?style=flat-square)](https://github.com/cszo/mac-dev-cleaner/stargazers)
 [![MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
 
-**What did your AI coding tools leave behind?** On one Mac, a single hidden folder held **844 MB of LibreOffice**.
+`mac-dev-cleaner` is a macOS utility for identifying potential leftovers from uninstalled apps, mapping listening TCP ports to processes, and monitoring memory and swap usage.
 
-Inspect leftover files, find the process using a port, and check memory and swap usage in one local dashboard.
+It provides a local web dashboard, a CLI, and an MCP server for AI assistants.
 
-**macOS · Node.js 18+ · Zero external dependencies · ~40 KB on npm (v0.2.2)**
+## Quick start
+
+Requires macOS and Node.js 18 or later.
 
 ```bash
 npx mac-dev-cleaner ui
 ```
 
-The dashboard opens in your browser. The initial scan is read-only. Press **Ctrl+C** in the terminal to stop the server.
+The dashboard opens in your browser. The initial scan is read-only. Press `Ctrl+C` in the terminal to stop the server.
+
+To specify a port without opening the browser, run `npx mac-dev-cleaner ui --port=4173 --no-open`.
 
 ![Inspect the ZCode folder, switch to dark mode, check swap usage and filter listening ports](./docs/demo-en.gif)
 
 [Static screenshot](./docs/screenshot-ui-en.jpg) · [Dashboard](#dashboard) · [CLI](#cli) · [MCP and Agent Skill](#mcp-and-agent-skill) · [FAQ](#faq)
 
-## Inside a 1.71 GB folder
-
-One scan flagged **27 folders totaling 12.63 GB** for review. Following the largest entries inside `~/.zcode` revealed a bundled office suite, Python and several document tools.
-
-```text
-~/.zcode                                       1.71 GB
-└── preinstalled-tools/                        1.63 GB
-    └── production/tools/
-        ├── libreoffice/                        844 MB
-        ├── python/                             567 MB
-        ├── pandoc/                             173 MB
-        ├── poppler/                             79 MB
-        └── qpdf/                                11 MB
-```
-
-The total includes folders you may want to keep. For example, `LarkShell` accounted for another 2.16 GB and could contain local chat history. Review each folder before moving it to Trash.
-
 ## Dashboard
 
-| Tab | What to try |
+| Tab | Function |
 | --- | --- |
 | **Leftovers** | Click a size bar to inspect a folder. Switch to **Detailed** for the path and rule explanation, or open it in Finder. |
 | **Memory & Swap** | Click a colored segment to explore active, wired, compressed or cached memory. Select **SSD Swap** to see how much disk space macOS is using for swap. |
@@ -50,7 +35,7 @@ The total includes folders you may want to keep. For example, `LarkShell` accoun
 
 The demo uses sample project names and process data in the Ports tab. The dashboard supports English, Simplified Chinese, and light and dark themes.
 
-**Before you act**
+**Operation details**
 
 - **Safe** and **Check** are rule-based suggestions. Even a known folder may contain settings or data you still need. The dashboard asks for a second click before moving a folder to Trash through Finder.
 - **Kill** sends `SIGTERM` to the process after confirmation. Stopping a process can close several ports and interrupt active work.
@@ -67,10 +52,28 @@ npx mac-dev-cleaner ports
 npx mac-dev-cleaner memory
 ```
 
-All four commands accept `--json`. To choose a dashboard port and skip opening the browser, run `npx mac-dev-cleaner ui --port=4173 --no-open`.
+All four commands accept `--json`.
 
 > [!WARNING]
 > `npx mac-dev-cleaner trash <path>` moves an eligible item to Trash **without a second prompt**. Check the exact path first. Use Finder’s **Put Back** while the item is still in Trash.
+
+### Directory inspection example
+
+`inspect` lists the largest immediate children of a directory. This example shows the tools bundled with ZCode.
+
+```bash
+npx mac-dev-cleaner inspect ~/.zcode/preinstalled-tools/production/tools
+```
+
+```text
+Inspecting ~/.zcode/preinstalled-tools/production/tools (5 entries):
+
+   844 MB  [DIR]  libreoffice
+   567 MB  [DIR]  python
+   173 MB  [DIR]  pandoc
+    79 MB  [DIR]  poppler
+    11 MB  [DIR]  qpdf
+```
 
 ## MCP and Agent Skill
 
@@ -142,6 +145,6 @@ The dashboard binds to `127.0.0.1` and the scan runs locally. `npx` may download
 
 ## Contributing
 
-Found a false positive or a missing rule? [Open an issue](https://github.com/cszo/mac-dev-cleaner/issues/new) or propose a change to [known-leftovers.json](./rules/known-leftovers.json). Include the app name and a redacted path.
+To report a false positive or a missing rule, [open an issue](https://github.com/cszo/mac-dev-cleaner/issues/new) or propose a change to [known-leftovers.json](./rules/known-leftovers.json). Include the app name and a redacted path.
 
 [MIT License](./LICENSE)

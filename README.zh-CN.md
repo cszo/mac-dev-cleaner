@@ -46,11 +46,21 @@ npx mac-dev-cleaner ui
 
 现在的 AI 编程工具（Trae、Windsurf、CodeBuddy、ZCode、Cursor 等）安装包看着不大，但启动后常会在 `~/.<tool>` 和 `~/Library/Application Support/` 里偷偷塞入 **1–3 GB** 的预装运行时（Python、LibreOffice、Chromium、Pandoc、插件扩展等）。在 macOS 上把 `.app` 拖进废纸篓只会删掉软件本体，这几个 GB 会一直躺在硬盘里。
 
-`mac-dev-cleaner` 用最轻量的方式解决这件事，不用再装臃肿的常驻清理软件：
+为了清掉这些残留，如果还要再装一个动辄几百 MB、常驻后台甚至弹订阅收费的清理 App，**清理工具本身反而成了电脑上新的累赘**。`mac-dev-cleaner` 反其道而行之：
 
 - **零外部依赖**：整包仅 ~40 KB，纯 Node.js（`>= 18`）内置模块，无 `node_modules`，`npx` 秒开。
 - **绝不 `rm -rf`**：内置系统与常见开发运行时保护名单，所有清理均通过 Finder 移入 macOS 废纸篓（`~/.Trash`），清空前随时可「放回原处」。
 - **不用另配 AI API Key**：原生内置 **MCP Server** 和 **Agent Skill**，直接接入 Claude Code、Cursor、Codex 或 Antigravity，遇到看不懂的目录直接问你的 AI 助手。
+
+### 与其他清理工具的对比
+
+| 对比维度 | 商业清理软件（如 CleanMyMac） | 开源桌面端（如 Pearcleaner） | **mac-dev-cleaner** |
+| --- | --- | --- | --- |
+| **安装与体积** | 200+ MB `.app` 安装包 | ~20–30 MB `.app` 需安装 | **~40 KB，`npx` 零安装、用完即走** |
+| **后台驻留** | 常驻菜单栏 / 后台守护进程 | 轻量，但仍需留在 `/Applications` | **0 后台驻留，关掉即零痕迹** |
+| **价格** | 付费 / 年费订阅 | 免费开源 | **MIT 免费开源** |
+| **AI 隐藏目录（`~/.xxx`）** | 很少覆盖 | 侧重标准 `.app` 卸载 | **重点扫描 + 原地拆解大文件** |
+| **开发者视角诊断** | 无 | 无 | **原生内置内存/Swap、端口管理与 MCP / Skill** |
 
 ---
 

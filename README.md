@@ -46,11 +46,21 @@ npx mac-dev-cleaner ui
 
 Modern AI coding tools (Trae, Windsurf, CodeBuddy, ZCode, Cursor, etc.) ship compact installers, then quietly download **1–3 GB** of bundled runtimes (Python, LibreOffice, Chromium, Pandoc, extensions) into `~/.<tool>` and `~/Library/Application Support/`. Dragging the `.app` to Trash removes the app bundle, while those gigabytes stay behind.
 
-`mac-dev-cleaner` fixes this without installing another bloated cleaner app:
+Installing a 200+ MB cleaner app with background daemons and subscription popups just to remove leftover files turns the cleaner itself into another piece of bloat. `mac-dev-cleaner` takes the opposite approach:
 
 - **Zero external dependencies**: ~40 KB package built purely on Node.js (`>= 18`) built-ins.
 - **Trash-only safety**: Never runs `rm -rf`. Deletions go through Finder to macOS Trash (`~/.Trash`) so you can always **Put Back**, guarded by a built-in system & dev-runtime protection list.
 - **No extra API key needed**: Plug the built-in **MCP Server** or **Agent Skill** into Claude Code, Cursor, Codex, or Antigravity so your existing AI assistant can inspect unfamiliar folders before you delete anything.
+
+### How It Compares
+
+| Dimension | Commercial Cleaners (e.g. CleanMyMac) | Open-Source Desktop Apps (e.g. Pearcleaner) | **mac-dev-cleaner** |
+| --- | --- | --- | --- |
+| **Install & Footprint** | 200+ MB `.app` installer | ~20–30 MB `.app` install | **~40 KB, zero install via `npx`** |
+| **Background Daemons** | Menu bar agents / background services | Lightweight, still lives in `/Applications` | **Zero daemons — close tab, zero trace** |
+| **Pricing** | Paid / annual subscription | Free & open source | **MIT free & open source** |
+| **Hidden AI Dotdirs (`~/.xxx`)** | Rarely covered | Focused on standard `.app` uninstalls | **First-class scan + inline folder inspector** |
+| **Developer Diagnostics** | None | None | **Built-in Memory/Swap, Ports, MCP & Skill** |
 
 ---
 

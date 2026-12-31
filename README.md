@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Agent_Skill-ready-orange?style=flat-square" alt="Agent Skill Ready" />
 </p>
 
-**One command. Zero installs. ~28 KB. Instant local visual dashboard for macOS leftovers, listening ports & unified memory — plus a built-in MCP Server and Agent Skill.**
+**One command. Zero installs. ~40 KB. Instant local visual dashboard for macOS leftovers, listening ports & unified memory — plus a built-in MCP Server and Agent Skill.**
 
 ```bash
 npx mac-dev-cleaner ui
@@ -32,7 +32,7 @@ npx mac-dev-cleaner ui
 Modern AI coding tools (Trae, Windsurf, CodeBuddy, ZCode, Cursor, Qoder, etc.) ship small 100–200 MB installers, then silently download **1–3 GB** of bundled runtimes (Python, LibreOffice, Chromium, Pandoc, extensions) into `~/.<tool>` and `~/Library/Application Support/`. When you drag the `.app` to the Trash, macOS leaves those gigabytes behind forever.
 
 `mac-dev-cleaner` solves this in the lightest possible way:
-- **0 external dependencies** (~14 KB package, pure Node.js `>= 18` built-ins, instant startup).
+- **0 external dependencies** (~40 KB package, pure Node.js `>= 18` built-ins, instant startup).
 - **Zero extra API keys required**: plug it into your existing AI coding agent (Antigravity, Claude Code, Cursor, Codex) via **MCP** or **Agent Skill** so your AI explains what every mysterious folder is before you delete anything.
 - **Trash-only safety**: NEVER runs `rm -rf`. Deletions go through Finder to the macOS Trash (`~/.Trash`) and can always be restored, backed by a strict system/dev-runtime whitelist.
 
@@ -59,9 +59,10 @@ npx mac-dev-cleaner ui
 npx mac-dev-cleaner ui --port=4173 --no-open
 ```
 
-- **App Leftovers Tab**: Filter by `Safe / Check First`, click **Inspect** to expand top subfolders inline, open in Finder, or **Move to Trash** with two-step inline confirmation.
-- **Memory & Swap Tab**: Interactive Unified Memory breakdown (Active, Wired, Compressed, Cached Files, Free/Inactive) + SSD Swap.
+- **App Leftovers Tab**: Interactive SVG Donut Chart + Top 5 size bars + animated Mac mascot, **Clean / Detailed** view toggle, `Safe / Check` filter, inline **Inspect**, Finder reveal, and two-step **Move to Trash** confirmation.
+- **Memory & Swap Tab**: Radial pressure gauge + interactive Unified Memory breakdown (Active, Wired, Compressed, Cached Files, Free/Inactive) + SSD Swap.
 - **Listening Ports Tab**: Filter by Dev Projects / Desktop Apps, see uptime & RSS, open `localhost` ports in one click, or safely terminate idle dev processes.
+- **Glassmorphism & Dark Mode**: One-click Light/Dark theme switch, `EN / 中文` toggle, animated refresh, and direct GitHub / Issue links.
 
 ---
 

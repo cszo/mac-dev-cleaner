@@ -1,6 +1,6 @@
 {
   "name": "mac-dev-cleaner",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Lightweight macOS developer disk leftover scanner, port inspector & memory analyzer with built-in MCP Server and Agent Skill.",
   "type": "module",
   "license": "MIT",

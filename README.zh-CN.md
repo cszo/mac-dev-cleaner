@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Agent_Skill-内置支持-orange?style=flat-square" alt="Agent Skill Ready" />
 </p>
 
-**一行命令，无需安装，整包仅 ~28 KB —— 极简零依赖的 macOS 残留清理、端口透视与内存诊断面板，原生内置 MCP Server 与 Agent Skill。**
+**一行命令，无需安装，整包仅 ~40 KB —— 极简零依赖的 macOS 残留清理、端口透视与内存诊断面板，原生内置 MCP Server 与 Agent Skill。**
 
 ```bash
 npx mac-dev-cleaner ui
@@ -34,7 +34,7 @@ npx mac-dev-cleaner ui
 在 macOS 上把 `.app` 拖进废纸篓**只会删掉软件本体**，这几个 GB 的“随行大礼包”会永远留在硬盘里吃灰。
 
 `mac-dev-cleaner` 用最轻量的方式解决这个问题：
-- **零外部依赖**：打包仅 ~14 KB，纯 Node.js（`>= 18`）内置模块，无 `node_modules`，`npx` 秒启动。
+- **零外部依赖**：打包仅 ~40 KB，纯 Node.js（`>= 18`）内置模块，无 `node_modules`，`npx` 秒启动。
 - **不用另配 AI API Key**：内置 **MCP Server** 和 **Agent Skill**，直接接入你正在用的 Antigravity / Claude Code / Cursor / Codex，让 AI 帮你说清楚每个看不懂的目录到底是啥、里面装了啥、能不能放心删。
 - **安全第一（绝不 `rm -rf`）**：内置系统与开发工具白名单，所有清理均通过 Finder 移入 macOS 废纸篓，随时可「放回原处」还原。
 
@@ -61,9 +61,10 @@ npx mac-dev-cleaner ui
 npx mac-dev-cleaner ui --port=4173 --no-open
 ```
 
-- **已卸载应用残留**：支持按「可放心删 / 先确认」筛选、一键原地 **拆解目录** 看内部大文件、Finder 打开、行内二次确认 **移至废纸篓**。
-- **统一内存与 Swap**：交互式点击拆解活跃 App / 系统 Wired / 压缩内存 / 文件缓存 / SSD Swap 与进程 RSS 的关系。
-- **监听端口**：按「研发项目 / 桌面应用」筛选，直观查看运行时长、内存占用与同进程多端口提示，支持一键打开本地链接或安全释放。
+- **已卸载应用残留**：交互式环形占用图 + Top 5 体积排行 + 动态小 Mac 角色，支持 **精简 / 详细** 视图切换、「可放心删 / 先确认」筛选、一键原地 **拆解**、Finder 打开与二次确认 **移至废纸篓**。
+- **统一内存与 Swap**：发光压力仪表盘 + 交互式点击拆解活跃 App / 系统 Wired / 压缩内存 / 文件缓存 / SSD Swap 与进程 RSS 的关系。
+- **监听端口**：按「研发项目 / 桌面应用」筛选，直观查看运行时长、内存占用，支持一键打开本地链接或安全释放。
+- **质感体验**：磨砂玻璃界面 + 流动极光背景，支持一键切换 **深色 / 浅色** 外观、**中文 / EN** 双语、动态刷新与 GitHub / Issue 快捷入口。
 
 ---
 

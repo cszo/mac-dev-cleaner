@@ -1,4 +1,4 @@
-# mac-dev-cleaner
+<h1 align="center">mac-dev-cleaner</h1>
 
 <p align="center">
   <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
@@ -13,59 +13,148 @@
   <img src="https://img.shields.io/badge/Agent_Skill-ready-orange?style=flat-square" alt="Agent Skill Ready" />
 </p>
 
-**Find files left behind by uninstalled Mac apps, check memory usage, and see which processes are listening on a port.**
+<p align="center">
+  <strong>One command. Zero installs. ~40 KB.</strong><br />
+  Spot hidden gigabytes left behind by uninstalled Mac apps &amp; AI IDEs, inspect Unified Memory &amp; Swap, and manage listening dev ports — with a built-in <strong>MCP Server</strong> and <strong>Agent Skill</strong>.
+</p>
+
+<p align="center">
+  <a href="#1-local-web-ui">Web UI</a> ·
+  <a href="#2-mcp-server">MCP Server</a> ·
+  <a href="#3-agent-skill">Agent Skill</a> ·
+  <a href="#4-cli">CLI</a> ·
+  <a href="#faq">FAQ</a>
+</p>
 
 ```bash
 npx mac-dev-cleaner ui
 ```
 
-Requires Node.js 18 or later. No global install is needed. The command opens a local dashboard in your browser. The scan is read-only. Press `Ctrl+C` to stop the server.
+> Requires Node.js 18+. No `.dmg`, no background daemon, no global install. Scanning is read-only and stays on `127.0.0.1` — press `Ctrl+C` to exit with zero footprint.
 
-![mac-dev-cleaner dashboard](./docs/demo-en.gif)
+<p align="center">
+  <img src="./docs/demo-en.gif" alt="mac-dev-cleaner local Web UI demo" width="100%" />
+</p>
 
-[Static screenshot](./docs/screenshot-ui-en.jpg) · [Dashboard](#dashboard) · [CLI](#cli) · [MCP and Agent Skill](#mcp-and-agent-skill) · [FAQ](#faq)
+<p align="center">
+  <sub>Prefer a static view? <a href="./docs/screenshot-ui-en.jpg">View full-resolution screenshot</a></sub>
+</p>
 
-## Why this tool exists
+---
 
-Moving an app to the Trash can leave behind tools, extensions, and caches it downloaded. ZCode, for example, stores bundled tools under `~/.zcode`. The folder name alone tells you little about what’s inside or whether you still need it.
+## Why This Exists
 
-`mac-dev-cleaner` lists these folders by size. Select **Inspect** to see which files take up the most space, or open the folder in Finder. Once you’ve checked the contents, you can move the folder to the Trash.
+Modern AI coding tools (Trae, Windsurf, CodeBuddy, ZCode, Cursor, etc.) ship compact installers, then quietly download **1–3 GB** of bundled runtimes (Python, LibreOffice, Chromium, Pandoc, extensions) into `~/.<tool>` and `~/Library/Application Support/`. Dragging the `.app` to Trash removes the app bundle, while those gigabytes stay behind.
 
-## Dashboard
+`mac-dev-cleaner` fixes this without installing another bloated cleaner app:
 
-| Tab | Usage |
+- **Zero external dependencies**: ~40 KB package built purely on Node.js (`>= 18`) built-ins.
+- **Trash-only safety**: Never runs `rm -rf`. Deletions go through Finder to macOS Trash (`~/.Trash`) so you can always **Put Back**, guarded by a built-in system & dev-runtime protection list.
+- **No extra API key needed**: Plug the built-in **MCP Server** or **Agent Skill** into Claude Code, Cursor, Codex, or Antigravity so your existing AI assistant can inspect unfamiliar folders before you delete anything.
+
+---
+
+## 4 Ways to Use
+
+| Mode | Best For | Extra API Key? |
+| --- | --- | --- |
+| **1. Local Web UI** | Interactive browser dashboard (`npx mac-dev-cleaner ui`) with donut chart, inline folder inspector, memory gauge & port manager | None (100% local) |
+| **2. MCP Server** | Ask Claude Code / Cursor / Codex / Antigravity to scan, inspect & explain leftovers in natural language | None (uses your agent) |
+| **3. Agent Skill** | Give any Skills-compatible coding agent a safe inspection & cleanup workflow | None (`npx skills add`) |
+| **4. CLI** | Fast, scriptable terminal commands (`scan`, `inspect`, `memory`, `ports`) with `--json` output | None |
+
+---
+
+## 1. Local Web UI
+
+```bash
+npx mac-dev-cleaner ui
+# Optional: custom port or skip auto-opening the browser
+npx mac-dev-cleaner ui --port=4173 --no-open
+```
+
+Supports **Clean / Detailed** view density, **Light / Dark** themes, and **English / 简体中文** switching.
+
+| Tab | What You Can Do |
 | --- | --- |
-| **Leftovers** | Search by app name and switch to **Detailed** to see folder paths and cleanup recommendations. |
-| **Memory & Swap** | Check how much memory apps, the system, and cached files use, and how much data is in swap. |
-| **Ports** | Enter a port number such as `3000` to see which project is using it, how long it has been running, and its memory usage. |
+| **Leftovers** | Visual Donut Chart & Top 5 offenders, filter by **Safe / Check**, click **Inspect** to expand largest subfolders inline, reveal in Finder, or **Move to Trash** with two-step confirmation. |
+| **Memory & Swap** | Radial pressure gauge + interactive breakdown of Active, Wired (incl. GPU), Compressed, Cached Files, Free RAM, and SSD Swap. |
+| **Ports** | Filter listening TCP ports by **Projects / Apps** or port number (e.g. `3000`), inspect uptime & RSS memory, open `localhost` in one click, or terminate after confirmation. |
 
-To specify a port and open the page manually, run `npx mac-dev-cleaner ui --port=4173 --no-open`.
+> [!NOTE]
+> **Safe** and **Check** are rule-based suggestions — even a recognized folder may still hold settings or chat history you want to keep. Always inspect before trashing. **Kill** sends `SIGTERM` after confirmation and may close multiple ports owned by the same process.
 
-The demo uses sample project names and process data in the Ports tab. The dashboard supports English, Simplified Chinese, and light and dark themes.
+---
 
-- **Safe** and **Check** are rule-based suggestions. Even a known folder may contain settings or data you still need. The dashboard asks for a second click before moving a folder to Trash through Finder.
-- **Kill** sends `SIGTERM` to the process after confirmation. Stopping a process can close several ports and interrupt active work.
+## 2. MCP Server
 
-## CLI
+Connect `mac-dev-cleaner` over stdio so your AI coding assistant can inspect unfamiliar directories and explain what is safe to remove.
 
-These commands are read-only. Replace `~/.zcode` with a directory from your own scan.
+**Claude Code**
+
+```bash
+claude mcp add mac-dev-cleaner -- npx -y mac-dev-cleaner mcp
+```
+
+**Codex CLI**
+
+```bash
+codex mcp add mac-dev-cleaner -- npx -y mac-dev-cleaner mcp
+```
+
+<details>
+<summary>JSON config for Cursor, Antigravity, Claude Desktop, and other MCP clients</summary>
+
+```json
+{
+  "mcpServers": {
+    "mac-dev-cleaner": {
+      "command": "npx",
+      "args": ["-y", "mac-dev-cleaner", "mcp"]
+    }
+  }
+}
+```
+
+</details>
+
+| MCP Tool | Purpose |
+| --- | --- |
+| `scan_orphaned_apps` | List suspected leftover directories sorted by size. |
+| `inspect_directory` | Show the largest files and immediate subfolders inside a directory. |
+| `list_listening_ports` | Identify listening TCP processes, working directories, uptime, and RSS. |
+| `get_mac_memory` | Read macOS Unified Memory and SSD Swap statistics. |
+| `trash_leftover` | **Moves an eligible path to Trash.** Require explicit user approval in your client before calling; the server does not prompt again. |
+
+---
+
+## 3. Agent Skill
+
+```bash
+npx skills add cszo/mac-dev-cleaner
+```
+
+Or copy [SKILL.md](./skills/mac-dev-cleaner/SKILL.md) into your agent's skills folder as `mac-dev-cleaner/SKILL.md`.
+
+Example prompt:
+
+> Scan my Mac and inspect the three largest leftover candidates. Tell me which look like bundled runtimes and which might contain my own data — leave everything untouched for now.
+
+---
+
+## 4. CLI
+
+All inspection commands are read-only and support `--json`:
 
 ```bash
 npx mac-dev-cleaner scan
 npx mac-dev-cleaner scan --min-mb=50 --limit=10 --json
 npx mac-dev-cleaner inspect ~/.zcode
-npx mac-dev-cleaner ports
 npx mac-dev-cleaner memory
+npx mac-dev-cleaner ports
 ```
 
-All four commands accept `--json`.
-
-> [!WARNING]
-> `npx mac-dev-cleaner trash <path>` moves an eligible item to Trash **without a second prompt**. Check the exact path first. Use Finder’s **Put Back** while the item is still in Trash.
-
-### Directory inspection example
-
-`inspect` lists the largest immediate children of a directory. This example shows the tools bundled with ZCode.
+### Example: inspecting a hidden AI tool directory
 
 ```bash
 npx mac-dev-cleaner inspect ~/.zcode/preinstalled-tools/production/tools
@@ -81,76 +170,31 @@ Inspecting ~/.zcode/preinstalled-tools/production/tools (5 entries):
     11 MB  [DIR]  qpdf
 ```
 
-## MCP and Agent Skill
+> [!WARNING]
+> `npx mac-dev-cleaner trash <path>` moves an eligible path to Trash **without a second confirmation prompt**. Verify the exact path first. While the item remains in Trash, you can restore it via Finder's **Put Back**.
 
-Use **MCP** to give an assistant access to the tools. The **Agent Skill** describes when to inspect a folder and how to ask for approval. It can also use the CLI directly.
-
-### MCP server
-
-Choose the command for your client.
-
-**Claude Code**
-
-```bash
-claude mcp add mac-dev-cleaner -- npx -y mac-dev-cleaner mcp
-```
-
-**Codex CLI**
-
-```bash
-codex mcp add mac-dev-cleaner -- npx -y mac-dev-cleaner mcp
-```
-
-<details>
-<summary>JSON configuration for clients that support mcpServers</summary>
-
-```json
-{
-  "mcpServers": {
-    "mac-dev-cleaner": {
-      "command": "npx",
-      "args": ["-y", "mac-dev-cleaner", "mcp"]
-    }
-  }
-}
-```
-
-</details>
-
-| MCP tool | Action |
-| --- | --- |
-| `scan_orphaned_apps` | List candidate folders by size. |
-| `inspect_directory` | List the largest files and subfolders in a directory. |
-| `list_listening_ports` | Identify listening TCP processes and their projects or apps. |
-| `get_mac_memory` | Read memory and swap statistics. |
-| `trash_leftover` | **Moves an item to Trash.** Require approval in your client before calling it. The server does not prompt again. |
-
-### Agent Skill
-
-```bash
-npx skills add cszo/mac-dev-cleaner
-```
-
-For manual installation, copy [SKILL.md](./skills/mac-dev-cleaner/SKILL.md) into your agent’s skills directory under `mac-dev-cleaner/SKILL.md`.
-
-> Scan my Mac and inspect the three largest candidates. Which look like bundled tools, and which might contain my own data? Leave everything in place.
+---
 
 ## FAQ
 
 **What does the scan cover?**
 
-It checks direct subfolders of `~/Library/Application Support` and `~/Library/Caches` (10 MB minimum by default), plus hidden folders directly under `~` (20 MB minimum). It skips recognized app and input method names and protected directories. The CLI and MCP return up to 30 results by default, and the dashboard returns up to 40. Totals cover the results returned.
+It scans direct children of `~/Library/Application Support` and `~/Library/Caches` (default `>= 10 MB`) plus hidden dot-directories directly under `~` (`>= 20 MB`), comparing them against installed apps, input methods, preference panes, and a protected system/dev-runtime list. CLI & MCP return up to 30 entries by default; the Web UI returns up to 40.
 
-**What can go to Trash?**
+**Do I need to manually maintain `known-leftovers.json` for every app?**
 
-The Trash action checks the path and protected names separately from the scan. It accepts direct children of the two Library locations above and eligible hidden items directly under `~`. A path passing these checks may still belong to an app you use.
+No. Orphan discovery is automatic based on installed apps and Bundle IDs. [known-leftovers.json](./rules/known-leftovers.json) is an optional community dictionary that adds human-readable descriptions and risk hints for common developer tools.
 
 **Does anything leave my Mac?**
 
-The dashboard binds to `127.0.0.1` and the scan runs locally. `npx` may download and cache the package. The cleaner needs no API key. If you connect an AI assistant, its provider may receive tool results such as local paths and process details.
+No. The Web UI binds strictly to `127.0.0.1` and all scanning runs locally. (`npx` only fetches the package from npm; if you connect an AI assistant via MCP, that assistant's provider receives the tool output you ask it to analyze.)
+
+---
 
 ## Contributing
 
-To report a false positive or a missing rule, [open an issue](https://github.com/cszo/mac-dev-cleaner/issues/new) or propose a change to [known-leftovers.json](./rules/known-leftovers.json). Include the app name and a redacted path.
+Found a false positive or want to add a helpful description for another dev tool? [Open an issue](https://github.com/cszo/mac-dev-cleaner/issues/new) or submit a PR to [rules/known-leftovers.json](./rules/known-leftovers.json).
 
-[MIT License](./LICENSE)
+## License
+
+[MIT](./LICENSE)

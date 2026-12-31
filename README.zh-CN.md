@@ -1,43 +1,49 @@
 # mac-dev-cleaner
 
-[English](./README.md) · **简体中文**
+<p align="center">
+  <a href="./README.md">English</a> | <strong>简体中文</strong>
+</p>
 
-[![npm version](https://img.shields.io/npm/v/mac-dev-cleaner?style=flat-square)](https://www.npmjs.com/package/mac-dev-cleaner)
-[![MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
+<p align="center">
+  <a href="https://www.npmjs.com/package/mac-dev-cleaner"><img src="https://img.shields.io/npm/v/mac-dev-cleaner?style=flat-square" alt="npm version" /></a>
+  <a href="https://github.com/cszo/mac-dev-cleaner/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/零依赖-0_deps-brightgreen?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/平台-macOS-lightgrey?style=flat-square" alt="macOS" />
+  <img src="https://img.shields.io/badge/MCP-内置支持-purple?style=flat-square" alt="MCP Ready" />
+  <img src="https://img.shields.io/badge/Agent_Skill-内置支持-orange?style=flat-square" alt="Agent Skill Ready" />
+</p>
 
-`mac-dev-cleaner` 是一款 macOS 开发工具，用于扫描应用卸载后可能遗留的目录、查询监听 TCP 端口的进程，以及查看内存和交换空间的使用情况。
-
-工具提供本地 Web 界面和命令行接口，也可通过 MCP 接入 AI 助手。
-
-## 快速开始
-
-需要 macOS 和 Node.js 18 或更高版本。
+**清理 Mac 上卸载应用后留下的文件，查看内存用量，查出哪个进程占用了端口。**
 
 ```bash
 npx mac-dev-cleaner ui
 ```
 
-命令会启动本地服务并在浏览器中打开面板。初始扫描为只读操作。在终端按 `Ctrl+C` 可停止服务。
+需要 Node.js 18 或更高版本，无需全局安装。运行后，浏览器会自动打开本地面板。扫描不会删除文件，按 `Ctrl+C` 可停止服务。
 
-如需指定端口并禁用浏览器自动启动，可运行 `npx mac-dev-cleaner ui --port=4173 --no-open`。
+![mac-dev-cleaner 本地面板](./docs/demo-zh.gif)
 
-![拆解 ZCode 目录，切换深色模式，查看交换空间并筛选监听端口](./docs/demo-zh.gif)
+[静态截图](./docs/screenshot-ui.jpg) · [本地面板](#本地面板) · [命令行](#命令行) · [MCP 与 Agent Skill](#接入-ai-助手) · [常见问题](#常见问题)
 
-[静态截图](./docs/screenshot-ui.jpg) · [本地面板](#本地面板) · [命令行](#命令行) · [接入 AI 助手](#接入-ai-助手) · [常见问题](#常见问题)
+## 为什么做这个工具？
+
+把应用拖进废纸篓后，它下载的工具、插件和缓存可能还留在 Mac 上。比如 ZCode 会把预装工具放在 `~/.zcode` 下，光看目录名很难知道里面有哪些文件、还需不需要保留。
+
+`mac-dev-cleaner` 按大小列出这些目录。点「拆解」可以查看哪些文件最占空间，也可以在 Finder 里打开原目录。确认不再需要后，再把它移到废纸篓。
 
 ## 本地面板
 
-| 标签页 | 功能 |
+| 标签页 | 用法 |
 | --- | --- |
-| **卸载残留** | 点击条形图查看目录内容。在「详细」视图中查看路径和识别依据，或在 Finder 中打开目录。 |
-| **内存与 Swap** | 查看活跃应用、系统内存、压缩内存、文件缓存和交换空间的占用情况。 |
-| **监听端口** | 按端口号、项目名或 PID 搜索。在「详细」视图中查看进程运行时长和常驻内存。 |
+| **卸载残留** | 按应用名搜索，切到「详细」查看目录路径和清理建议。 |
+| **内存与 Swap** | 查看应用、系统和文件缓存各占多少内存，以及多少数据已写入交换空间。 |
+| **监听端口** | 输入端口号（如 `3000`），查看哪个项目占用了它、运行了多久，以及占了多少内存。 |
+
+如需指定端口并手动打开页面，运行 `npx mac-dev-cleaner ui --port=4173 --no-open`。
 
 面板支持中英文和深浅色切换。动图中的端口页使用示例项目名和进程数据。
 
-**操作说明**
-
-- 「可放心删」和「先确认」是基于规则的分类。扫描总量包含可能仍在使用的配置和数据。请核对目录内容，面板会在二次确认后通过 Finder 将目录移入废纸篓。
+- 「可放心删」和「先确认」是基于规则的分类。目录中可能仍有需要保留的配置或数据。移入废纸篓前，面板会再次请求确认。
 - 「释放」会在确认后向进程发送 `SIGTERM`。一个进程可能同时监听多个端口，终止它会影响正在运行的任务。
 
 ## 命令行
@@ -77,7 +83,7 @@ Inspecting ~/.zcode/preinstalled-tools/production/tools (5 entries):
 
 ## 接入 AI 助手
 
-通过 **MCP**，助手可以调用扫描、拆解等工具。**Agent Skill** 则告诉助手何时检查目录、如何征求清理授权，也可以配合命令行单独使用。
+内置的 MCP Server 让 Claude Code、Codex 等助手可以直接扫描和检查目录。Agent Skill 提供检查和清理步骤，也可以单独配合命令行使用。
 
 ### MCP 服务
 

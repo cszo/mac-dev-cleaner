@@ -1,41 +1,47 @@
 # mac-dev-cleaner
 
-**English** · [简体中文](./README.zh-CN.md)
+<p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
-[![npm version](https://img.shields.io/npm/v/mac-dev-cleaner?style=flat-square)](https://www.npmjs.com/package/mac-dev-cleaner)
-[![MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
+<p align="center">
+  <a href="https://www.npmjs.com/package/mac-dev-cleaner"><img src="https://img.shields.io/npm/v/mac-dev-cleaner?style=flat-square" alt="npm version" /></a>
+  <a href="https://github.com/cszo/mac-dev-cleaner/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/dependencies-0-brightgreen?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/platform-macOS-lightgrey?style=flat-square" alt="macOS" />
+  <img src="https://img.shields.io/badge/MCP-ready-purple?style=flat-square" alt="MCP Ready" />
+  <img src="https://img.shields.io/badge/Agent_Skill-ready-orange?style=flat-square" alt="Agent Skill Ready" />
+</p>
 
-`mac-dev-cleaner` is a macOS utility for identifying potential leftovers from uninstalled apps, mapping listening TCP ports to processes, and monitoring memory and swap usage.
-
-It provides a local web dashboard, a CLI, and an MCP server for AI assistants.
-
-## Quick start
-
-Requires macOS and Node.js 18 or later.
+**Find files left behind by uninstalled Mac apps, check memory usage, and see which processes are listening on a port.**
 
 ```bash
 npx mac-dev-cleaner ui
 ```
 
-The dashboard opens in your browser. The initial scan is read-only. Press `Ctrl+C` in the terminal to stop the server.
+Requires Node.js 18 or later. No global install is needed. The command opens a local dashboard in your browser. The scan is read-only. Press `Ctrl+C` to stop the server.
 
-To specify a port without opening the browser, run `npx mac-dev-cleaner ui --port=4173 --no-open`.
-
-![Inspect the ZCode folder, switch to dark mode, check swap usage and filter listening ports](./docs/demo-en.gif)
+![mac-dev-cleaner dashboard](./docs/demo-en.gif)
 
 [Static screenshot](./docs/screenshot-ui-en.jpg) · [Dashboard](#dashboard) · [CLI](#cli) · [MCP and Agent Skill](#mcp-and-agent-skill) · [FAQ](#faq)
 
+## Why this tool exists
+
+Moving an app to the Trash can leave behind tools, extensions, and caches it downloaded. ZCode, for example, stores bundled tools under `~/.zcode`. The folder name alone tells you little about what’s inside or whether you still need it.
+
+`mac-dev-cleaner` lists these folders by size. Select **Inspect** to see which files take up the most space, or open the folder in Finder. Once you’ve checked the contents, you can move the folder to the Trash.
+
 ## Dashboard
 
-| Tab | Function |
+| Tab | Usage |
 | --- | --- |
-| **Leftovers** | Click a size bar to inspect a folder. Switch to **Detailed** for the path and rule explanation, or open it in Finder. |
-| **Memory & Swap** | Click a colored segment to explore active, wired, compressed or cached memory. Select **SSD Swap** to see how much disk space macOS is using for swap. |
-| **Ports** | Search by port, project or PID. Check uptime and resident memory in **Detailed** view, or open a local development server in your browser. |
+| **Leftovers** | Search by app name and switch to **Detailed** to see folder paths and cleanup recommendations. |
+| **Memory & Swap** | Check how much memory apps, the system, and cached files use, and how much data is in swap. |
+| **Ports** | Enter a port number such as `3000` to see which project is using it, how long it has been running, and its memory usage. |
+
+To specify a port and open the page manually, run `npx mac-dev-cleaner ui --port=4173 --no-open`.
 
 The demo uses sample project names and process data in the Ports tab. The dashboard supports English, Simplified Chinese, and light and dark themes.
-
-**Operation details**
 
 - **Safe** and **Check** are rule-based suggestions. Even a known folder may contain settings or data you still need. The dashboard asks for a second click before moving a folder to Trash through Finder.
 - **Kill** sends `SIGTERM` to the process after confirmation. Stopping a process can close several ports and interrupt active work.
